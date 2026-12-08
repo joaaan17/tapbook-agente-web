@@ -1,0 +1,1370 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Tu asistente de citas · Tap&amp;Book</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#892734">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src https://*.supabase.co; base-uri 'none'; form-action 'none'">
+<style>
+  @font-face { font-family: "Plus Jakarta Sans"; font-weight: 600; font-display: swap; src: url(fuentes/PlusJakartaSans_600SemiBold.ttf) format("truetype"); }
+  @font-face { font-family: "Plus Jakarta Sans"; font-weight: 700; font-display: swap; src: url(fuentes/PlusJakartaSans_700Bold.ttf) format("truetype"); }
+  @font-face { font-family: "DM Sans"; font-weight: 400; font-display: swap; src: url(fuentes/DMSans_400Regular.ttf) format("truetype"); }
+  @font-face { font-family: "DM Sans"; font-weight: 500; font-display: swap; src: url(fuentes/DMSans_500Medium.ttf) format("truetype"); }
+  @font-face { font-family: "DM Sans"; font-weight: 600; font-display: swap; src: url(fuentes/DMSans_600SemiBold.ttf) format("truetype"); }
+
+  :root {
+    color-scheme: light;
+    --burdeos: #892734; --burdeos-hondo: #6d1e29; --acento: #d498a2; --rosa: #f8f1f2; --rosa-linea: #ecd9dc;
+    --fondo: #fafaf9; --tarjeta: #fff; --linea: #e7e5e4; --linea-fuerte: #a8a29e;
+    --texto: #1c1917; --cuerpo: #44403c; --suave: #6f6862; --error: #a4161a; --ok: #1a7f4b;
+    --titulos: "Plus Jakarta Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+    --base: "DM Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+    --curva: cubic-bezier(.16, 1, .3, 1);
+    --alto-pie: 76px;
+  }
+  *, *::before, *::after { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; scrollbar-color: var(--linea-fuerte) transparent; }
+  body { margin: 0; background: var(--fondo); color: var(--cuerpo); font: 400 16px/1.5 var(--base); caret-color: var(--burdeos); }
+  ::selection { background: var(--acento); color: var(--texto); }
+  a { color: var(--burdeos); text-underline-offset: 3px; }
+  :focus-visible { outline: 2px solid var(--burdeos); outline-offset: 2px; }
+  [hidden] { display: none !important; }
+
+  .cabecera { background: var(--burdeos); color: #fff; }
+  .cabecera-dentro { max-width: 1200px; margin: 0 auto; padding: 14px 16px; display: flex; align-items: baseline; gap: 12px; justify-content: space-between; }
+  .marca { font: 700 1.125rem/1.2 var(--titulos); letter-spacing: -.01em; }
+  .quien { font-size: .875rem; color: #f6e6e9; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .progreso { height: 4px; background: var(--burdeos-hondo); }
+  .progreso i { display: block; height: 100%; background: var(--acento); transition: width .6s var(--curva); }
+
+  .marco { max-width: 1200px; margin: 0 auto; padding: 24px 16px calc(var(--alto-pie) + 32px); display: grid; gap: 32px; grid-template-columns: minmax(0, 1fr); }
+  .rail { display: none; }
+  .contenido { min-width: 0; max-width: 620px; width: 100%; margin: 0 auto; }
+
+  .paso-de { margin: 0 0 4px; font-size: .875rem; font-weight: 500; color: var(--suave); }
+  h1 { margin: 0 0 8px; color: var(--texto); font: 700 clamp(1.5rem, 5.5vw, 2rem)/1.2 var(--titulos); letter-spacing: -.02em; text-wrap: balance; }
+  .intro { margin: 0 0 24px; max-width: 60ch; }
+  h2 { margin: 32px 0 12px; color: var(--texto); font: 600 1.0625rem/1.3 var(--titulos); letter-spacing: -.01em; }
+  .paso { animation: entra .5s var(--curva); }
+  @keyframes entra { from { opacity: 0; transform: translateY(8px); } }
+
+  .campo { margin: 0 0 20px; }
+  .campo > label, .etiqueta { display: block; margin: 0 0 6px; color: var(--texto); font-weight: 500; }
+  .opcional { color: var(--suave); font-weight: 400; }
+  .ayuda { margin: 6px 0 0; font-size: .875rem; color: var(--suave); }
+  input[type=text], input[type=email], input[type=tel], input[type=number], input[type=time], select, textarea {
+    width: 100%; min-height: 48px; padding: 11px 12px; border: 1px solid var(--linea-fuerte); border-radius: 10px; background: var(--tarjeta); color: var(--texto); font: inherit; transition: border-color .2s, box-shadow .2s;
+  }
+  textarea { min-height: 96px; resize: vertical; line-height: 1.45; }
+  select { appearance: none; padding-right: 40px; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%2344403c' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m4 6 4 4 4-4'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 12px center; }
+  input:hover, select:hover, textarea:hover { border-color: var(--suave); }
+  input:focus, select:focus, textarea:focus { outline: 0; border-color: var(--burdeos); box-shadow: 0 0 0 3px rgba(137, 39, 52, .16); }
+  input:disabled { background: #f5f4f3; color: var(--cuerpo); -webkit-text-fill-color: var(--cuerpo); opacity: 1; border-color: var(--linea); }
+  input[type=number], input[type=time] { font-variant-numeric: tabular-nums; }
+  ::placeholder { color: #857d76; }
+  .invalido input, .invalido select, .invalido textarea, input.invalido { border-color: var(--error); }
+  .error { margin: 6px 0 0; font-size: .875rem; font-weight: 500; color: var(--error); }
+  .fila { display: grid; gap: 12px; align-items: end; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+
+  .opciones { display: grid; gap: 8px; }
+  .opcion { position: relative; display: grid; grid-template-columns: 22px 1fr; gap: 12px; padding: 13px 14px; border: 1px solid var(--linea-fuerte); border-radius: 12px; background: var(--tarjeta); cursor: pointer; transition: border-color .2s, background-color .2s; }
+  .opcion:hover { border-color: var(--suave); }
+  .opcion input { width: 20px; height: 20px; margin: 1px 0 0; accent-color: var(--burdeos); }
+  .opcion strong { display: block; color: var(--texto); font-weight: 600; }
+  .opcion span span { display: block; margin-top: 2px; font-size: .875rem; color: var(--cuerpo); }
+  .opcion:has(input:checked) { border-color: var(--burdeos); background: var(--rosa); box-shadow: inset 0 0 0 1px var(--burdeos); }
+  .segmentos { display: flex; flex-wrap: wrap; gap: 8px; }
+  .segmentos .opcion { flex: 1 1 130px; grid-template-columns: 1fr; padding: 11px 12px; text-align: center; }
+  .segmentos .opcion input { position: absolute; opacity: 0; inset: 0; width: 100%; height: 100%; margin: 0; cursor: pointer; }
+  .segmentos .opcion:has(input:focus-visible) { outline: 2px solid var(--burdeos); outline-offset: 2px; }
+  .interruptor { display: flex; gap: 12px; align-items: flex-start; padding: 12px 0; border-top: 1px solid var(--linea); cursor: pointer; }
+  .interruptor:last-of-type { border-bottom: 1px solid var(--linea); }
+  .interruptor input { width: 20px; height: 20px; margin: 2px 0 0; flex: none; accent-color: var(--burdeos); }
+  .interruptor strong { display: block; color: var(--texto); font-weight: 500; }
+  .interruptor small { display: block; font-size: .875rem; color: var(--suave); }
+
+  /* Cómo habla: deslizadores de la personalidad. */
+  .ajuste { margin: 0 0 22px; }
+  .ajuste-cabeza { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+  .ajuste-cabeza label { color: var(--texto); font-weight: 500; }
+  .ajuste-valor { color: var(--burdeos); font-weight: 600; font-size: .9375rem; text-align: right; }
+  .ajuste input[type=range] { --lleno: 50%; -webkit-appearance: none; appearance: none; display: block; width: 100%; height: 44px; margin: -8px 0 0; background: none; cursor: pointer; touch-action: pan-y; }
+  .ajuste input[type=range]:focus-visible { outline: 0; }
+  .ajuste input[type=range]::-webkit-slider-runnable-track { height: 6px; border-radius: 999px; background: linear-gradient(to right, var(--burdeos) var(--lleno), #d6d3d1 var(--lleno)); }
+  .ajuste input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; appearance: none; width: 26px; height: 26px; margin-top: -10px; border: 2px solid var(--burdeos); border-radius: 50%; background: #fff; box-shadow: 0 2px 6px -1px rgba(28, 25, 23, .3); transition: transform .25s var(--curva), box-shadow .2s; }
+  .ajuste input[type=range]:active::-webkit-slider-thumb { transform: scale(1.1); }
+  .ajuste input[type=range]:focus-visible::-webkit-slider-thumb { box-shadow: 0 0 0 4px rgba(137, 39, 52, .22), 0 2px 6px -1px rgba(28, 25, 23, .3); }
+  .ajuste input[type=range]::-moz-range-track { height: 6px; border-radius: 999px; background: #d6d3d1; }
+  .ajuste input[type=range]::-moz-range-progress { height: 6px; border-radius: 999px; background: var(--burdeos); }
+  .ajuste input[type=range]::-moz-range-thumb { width: 22px; height: 22px; border: 2px solid var(--burdeos); border-radius: 50%; background: #fff; box-shadow: 0 2px 6px -1px rgba(28, 25, 23, .3); }
+  .ajuste input[type=range]:focus-visible::-moz-range-thumb { box-shadow: 0 0 0 4px rgba(137, 39, 52, .22), 0 2px 6px -1px rgba(28, 25, 23, .3); }
+  .ajuste-extremos { display: flex; justify-content: space-between; gap: 12px; margin-top: -10px; font-size: .8125rem; color: var(--suave); }
+  .ajuste .ayuda { margin-top: 8px; }
+  .mas { margin: 8px 0 24px; border-top: 1px solid var(--linea); border-bottom: 1px solid var(--linea); }
+  .mas[open] { padding-bottom: 8px; }
+  .mas summary { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 60px; list-style: none; cursor: pointer; color: var(--texto); font-weight: 500; }
+  .mas summary::-webkit-details-marker { display: none; }
+  .mas summary small { display: block; color: var(--suave); font-size: .875rem; font-weight: 400; }
+  .mas summary svg { flex: none; color: var(--suave); transition: transform .3s var(--curva), color .2s; }
+  .mas summary:hover svg { color: var(--texto); }
+  .mas[open] summary svg { transform: rotate(180deg); }
+  .vista-en-linea { margin: 8px 0 28px; }
+
+  .aviso { display: grid; grid-template-columns: 20px 1fr; gap: 10px; margin: 12px 0 0; padding: 12px 14px; border-radius: 10px; background: var(--rosa); color: var(--texto); font-size: .9375rem; }
+  .aviso svg { margin-top: 2px; color: var(--burdeos); }
+  .aviso p { margin: 0; }
+  .aviso p + p { margin-top: 6px; }
+  .proximamente { display: flex; flex-wrap: wrap; gap: 4px 12px; justify-content: space-between; margin-top: 8px; padding: 12px 14px; border: 1px dashed var(--linea-fuerte); border-radius: 12px; color: var(--suave); font-size: .9375rem; }
+
+  button { font: inherit; cursor: pointer; }
+  .boton { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; padding: 0 20px; border: 1px solid transparent; border-radius: 12px; font-weight: 600; transition: background-color .2s, border-color .2s, transform .2s var(--curva); }
+  .boton:active { transform: scale(.98); }
+  a.boton { text-decoration: none; }
+  .primario { background: var(--burdeos); color: #fff; }
+  .primario:hover { background: var(--burdeos-hondo); }
+  .primario:disabled { background: #b98c93; cursor: default; }
+  .fantasma { background: transparent; color: var(--texto); border-color: var(--linea-fuerte); }
+  .fantasma:hover { background: #f3f2f1; }
+  .enlace { min-height: 44px; padding: 0; border: 0; background: none; color: var(--burdeos); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+  .enlace:hover { color: var(--burdeos-hondo); }
+  .quitar { color: var(--suave); font-weight: 500; }
+
+  .pie { position: fixed; inset: auto 0 0; z-index: 5; background: rgba(250, 250, 249, .96); border-top: 1px solid var(--linea); padding: 12px 16px calc(12px + env(safe-area-inset-bottom)); }
+  .pie-dentro { max-width: 620px; margin: 0 auto; display: grid; grid-template-columns: auto 1fr; gap: 8px; }
+  .pie .primario { width: 100%; }
+  #resumen-envio { margin: 12px 0 0; }
+
+  .servicio { border: 1px solid var(--linea-fuerte); border-radius: 14px; background: var(--tarjeta); margin: 0 0 12px; }
+  .servicio.abierto { border-color: var(--burdeos); }
+  .servicio-cabeza { width: 100%; display: flex; gap: 12px; align-items: center; justify-content: space-between; min-height: 60px; padding: 10px 14px; border: 0; border-radius: 14px; background: none; text-align: left; color: var(--texto); }
+  .servicio-cabeza strong { display: block; font-weight: 600; }
+  .servicio-cabeza small { display: block; color: var(--suave); font-size: .875rem; }
+  .servicio-cabeza svg { flex: none; transition: transform .3s var(--curva); }
+  .servicio.abierto .servicio-cabeza svg { transform: rotate(180deg); }
+  .servicio-cuerpo { padding: 4px 14px 16px; border-top: 1px solid var(--linea); }
+  .servicio-cuerpo > .campo:first-child { margin-top: 14px; }
+  .pregunta { padding: 14px 0; border-top: 1px solid var(--linea); }
+  .respuesta { display: grid; grid-template-columns: minmax(0, 1fr) 104px 44px; gap: 8px; align-items: center; margin-top: 8px; }
+  .icono { width: 44px; height: 44px; display: grid; place-items: center; border: 0; border-radius: 10px; background: none; color: var(--suave); }
+  .icono:hover { background: #f3f2f1; color: var(--texto); }
+  .sufijo { position: relative; }
+  .sufijo input { padding-right: 44px; }
+  .sufijo span { position: absolute; right: 12px; top: 50%; transform: translateY(-50%); color: var(--suave); font-size: .875rem; pointer-events: none; }
+
+  .dia { display: grid; grid-template-columns: 112px minmax(0, 1fr); gap: 8px 12px; padding: 12px 0; border-top: 1px solid var(--linea); }
+  .dia-nombre { display: flex; gap: 8px; align-items: center; min-height: 44px; color: var(--texto); font-weight: 500; cursor: pointer; }
+  .dia-nombre input { width: 20px; height: 20px; flex: none; accent-color: var(--burdeos); }
+  .tramo { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr) 44px; gap: 6px; align-items: center; margin-bottom: 6px; }
+  .cerrado { align-self: center; color: var(--suave); }
+  .persona { display: grid; grid-template-columns: minmax(0, 1fr) 44px; gap: 8px; margin-bottom: 8px; }
+  .persona:has(> span:empty) { grid-template-columns: minmax(0, 1fr); }
+  .persona > span:empty { display: none; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; list-style: none; }
+  .chips li { padding: 6px 12px; border-radius: 999px; background: var(--rosa); color: var(--texto); font-size: .9375rem; }
+
+  .repaso { margin: 0 0 24px; border-top: 1px solid var(--linea); }
+  .repaso > div { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0 12px; padding: 12px 0; border-bottom: 1px solid var(--linea); }
+  .repaso dt { color: var(--suave); font-size: .875rem; }
+  .repaso dd { grid-column: 1; margin: 2px 0 0; color: var(--texto); overflow-wrap: anywhere; }
+  .repaso button { grid-column: 2; grid-row: 1 / span 2; align-self: center; }
+
+  /* El móvil del cliente: lo único de la página con la gramática de WhatsApp. */
+  .vista { align-self: start; }
+  .vista-titulo { margin: 0 0 8px; color: var(--texto); font: 600 .9375rem/1.3 var(--titulos); }
+  .telefono { overflow: hidden; border: 1px solid var(--linea-fuerte); border-radius: 22px; background: #efeae2; box-shadow: 0 12px 32px -12px rgba(28, 25, 23, .28); }
+  .telefono-cabeza { display: flex; align-items: center; gap: 10px; padding: 10px 14px; background: #f0f2f5; border-bottom: 1px solid #dfe1e4; color: #111b21; }
+  .telefono-cara { width: 34px; height: 34px; display: grid; place-items: center; flex: none; border-radius: 50%; background: var(--burdeos); color: #fff; font: 700 .9375rem/1 var(--titulos); }
+  .telefono-cabeza strong { display: block; font-weight: 600; line-height: 1.2; overflow-wrap: anywhere; }
+  .telefono-cabeza small { color: #54656f; font-size: .75rem; }
+  .chat { display: flex; flex-direction: column; gap: 6px; min-height: 230px; padding: 14px 12px 16px; font-size: .9375rem; line-height: 1.38; color: #111b21; }
+  .globo { max-width: 86%; padding: 7px 10px; border-radius: 10px; white-space: pre-line; overflow-wrap: anywhere; box-shadow: 0 1px 1px rgba(11, 20, 26, .13); animation: globo .45s var(--curva); }
+  .globo.cliente { align-self: flex-end; background: #d9fdd3; border-top-right-radius: 2px; }
+  .globo.agente { align-self: flex-start; background: #fff; border-top-left-radius: 2px; }
+  @keyframes globo { from { opacity: 0; transform: translateY(6px) scale(.98); } }
+  /* Al mover un deslizador, el mensaje que cambia se ilumina un momento: así se ve qué ha tocado. */
+  .globo.cambia { animation: cambia .9s var(--curva); }
+  @keyframes cambia { from { box-shadow: 0 0 0 3px rgba(212, 152, 162, .85), 0 1px 1px rgba(11, 20, 26, .13); } }
+  .vista-nota { margin: 8px 0 0; font-size: .8125rem; color: var(--suave); }
+
+  .pantalla { max-width: 560px; margin: 48px auto; padding: 0 16px; }
+  .pantalla h1 { margin-bottom: 12px; }
+  .pantalla ol { margin: 20px 0 0; padding: 0; list-style: none; }
+  .pantalla li { display: grid; grid-template-columns: 28px 1fr; gap: 10px; padding: 12px 0; border-top: 1px solid var(--linea); }
+  .pantalla li b { width: 28px; height: 28px; display: grid; place-items: center; border-radius: 50%; background: var(--rosa); color: var(--burdeos); font: 700 .875rem/1 var(--titulos); }
+  .cargando { width: 28px; height: 28px; margin: 80px auto; border: 3px solid var(--rosa-linea); border-top-color: var(--burdeos); border-radius: 50%; animation: gira .8s linear infinite; }
+  @keyframes gira { to { transform: rotate(360deg); } }
+  .marca-demo { padding: 8px 16px; background: #fff7d6; color: #5c4400; font-size: .875rem; text-align: center; }
+  #carga-demo { display: none; }
+  .pie-solo .pie-dentro { grid-template-columns: minmax(0, 1fr); gap: 6px; }
+  .nota-guardar { margin: 0; font-size: .875rem; text-align: center; color: var(--suave); }
+  .primario.guardado:disabled { background: #e7f3ec; color: var(--ok); border-color: #b7dbc5; }
+  .nota-guardar:empty { display: none; }
+  .nota-guardar[data-tipo=guardado] { color: var(--ok); }
+  .nota-guardar[data-tipo=error] { color: var(--error); }
+
+  @media (min-width: 1040px) {
+    .marco { grid-template-columns: 200px minmax(0, 620px) 300px; justify-content: space-between; padding-top: 40px; padding-bottom: 64px; }
+    .rail { display: block; position: sticky; top: 24px; align-self: start; }
+    .rail ol { margin: 0; padding: 0; list-style: none; }
+    .rail button { width: 100%; display: grid; grid-template-columns: 22px 1fr; gap: 8px; align-items: center; min-height: 40px; padding: 4px 8px; border: 0; border-radius: 8px; background: none; color: var(--suave); text-align: left; font-size: .9375rem; }
+    .rail button:not(:disabled):hover { background: #f3f2f1; color: var(--texto); }
+    .rail button:disabled { cursor: default; opacity: .75; }
+    .rail .hecho { color: var(--cuerpo); }
+    .rail .hecho svg { color: var(--ok); }
+    .rail [aria-current=step] { color: var(--burdeos); font-weight: 600; background: var(--rosa); }
+    .rail b { width: 22px; font: 600 .8125rem/1 var(--titulos); text-align: center; font-variant-numeric: tabular-nums; }
+    .contenido { margin: 0; }
+    .paso-de { display: none; }
+    .vista { position: sticky; top: 24px; display: block !important; }
+    .vista-en-linea { display: none; }
+    .pie { position: static; padding: 8px 0 0; background: none; border: 0; }
+    .pie-dentro { margin: 0; grid-template-columns: auto auto; justify-content: start; }
+    .pie .primario { width: auto; min-width: 180px; }
+    .marco.solo-tono { grid-template-columns: minmax(0, 620px) 300px; justify-content: center; column-gap: 72px; }
+    .pie-solo .pie-dentro { grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 16px; }
+    .nota-guardar { text-align: left; }
+  }
+  @media (max-width: 1039px) {
+    .vista { max-width: 620px; width: 100%; margin: 0 auto; }
+    .vista:not(.visible) { display: none; }
+  }
+  @media (max-width: 420px) {
+    .dia { grid-template-columns: minmax(0, 1fr); }
+    .fila.se-apila { grid-template-columns: minmax(0, 1fr); }
+  }
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+</style>
+</head>
+<body>
+<div id="app"><div class="cargando" role="status" aria-label="Cargando"></div></div>
+<noscript><div class="pantalla"><h1>Necesitamos JavaScript</h1><p>Este formulario necesita JavaScript. Actívalo o ábrelo en otro navegador.</p></div></noscript>
+
+<!-- Copia de src/agente/personalidad.ts (nombres, etiquetas y estilos; las frases del asistente se quedan en el servidor).
+     Si cambia allí, cambia aquí: test/personalidad.test.ts lo comprueba. -->
+<script type="application/json" id="personalidad">
+{"dimensiones": [
+  {"id": "cercania", "nombre": "Cercanía", "extremos": ["Formal", "De colegas"], "etiquetas": ["Formal", "Profesional", "Cercano", "Muy cercano", "De colegas"], "principal": true, "defecto": 2},
+  {"id": "energia", "nombre": "Energía", "extremos": ["Sereno", "Entusiasta"], "etiquetas": ["Sereno", "Tranquilo", "Normal", "Alegre", "Entusiasta"], "principal": false, "defecto": 2},
+  {"id": "longitud", "nombre": "Largo de los mensajes", "extremos": ["Telegráfico", "Explicativo"], "etiquetas": ["Mínimo", "Breve", "Normal", "Detallado", "Muy detallado"], "principal": true, "defecto": 2},
+  {"id": "emojis", "nombre": "Emojis", "extremos": ["Ninguno", "Muchos"], "etiquetas": ["Ninguno", "Al saludar", "Alguno suelto", "En casi todos", "Muchos"], "principal": true, "defecto": 1},
+  {"id": "iniciativa", "nombre": "Iniciativa", "extremos": ["Responde lo justo", "Propone"], "etiquetas": ["Lo justo", "Si hace falta", "Normal", "Propone huecos", "Sugiere extras"], "principal": false, "defecto": 2},
+  {"id": "chispa", "nombre": "Chispa", "extremos": ["Serio", "Con gracia"], "etiquetas": ["Serio", "Neutro", "Algún toque", "Con chispa", "Mucha gracia"], "principal": false, "defecto": 1}
+], "estilos": [
+  {"id": "equilibrado", "nombre": "Equilibrado", "descripcion": "Cercano y profesional, sin pasarse en nada.", "niveles": {"cercania": 2, "energia": 2, "longitud": 2, "emojis": 1, "iniciativa": 2, "chispa": 1}},
+  {"id": "eficiente", "nombre": "Eficiente", "descripcion": "Breve y al grano: propone hueco y cierra la cita rápido.", "niveles": {"cercania": 2, "energia": 1, "longitud": 0, "emojis": 0, "iniciativa": 3, "chispa": 1}},
+  {"id": "seria", "nombre": "Recepción seria", "descripcion": "Formal y sobrio, como una recepción clásica.", "niveles": {"cercania": 0, "energia": 0, "longitud": 1, "emojis": 0, "iniciativa": 1, "chispa": 0}},
+  {"id": "barrio", "nombre": "Barbería de barrio", "descripcion": "De confianza, con chispa y algún emoji.", "niveles": {"cercania": 4, "energia": 3, "longitud": 1, "emojis": 2, "iniciativa": 3, "chispa": 3}},
+  {"id": "estetica", "nombre": "Estética mimosa", "descripcion": "Cálido y detallista: lo explica todo y usa emojis.", "niveles": {"cercania": 3, "energia": 3, "longitud": 3, "emojis": 3, "iniciativa": 3, "chispa": 2}}
+]}
+</script>
+<script>
+'use strict';
+// Rellenar antes de publicar. No es secreto: lo que protege cada formulario es su enlace privado.
+const SUPABASE_URL = 'https://zuipioshwioavagaqron.supabase.co';
+
+const app = document.getElementById('app');
+const parametros = new URLSearchParams(location.hash.slice(1));
+const TOKEN = parametros.get('t') ?? '';
+// Con #p=<token>, la página «Cómo habla tu asistente»: solo ese paso, y lo que se guarda se aplica al momento.
+const TOKEN_PERSONALIDAD = parametros.get('p') ?? '';
+const SOLO_PERSONALIDAD = parametros.has('p') || parametros.has('demo-personalidad');
+const DEMO = parametros.has('demo') || parametros.has('demo-nuevo') || parametros.has('demo-personalidad');
+const CLAVE_BORRADOR = `alta-agente:${TOKEN.slice(0, 12) || 'demo'}`;
+
+// --- Utilidades de DOM: el texto se pone siempre como texto, nunca como HTML. ---------------
+
+function h(etiqueta, atributos, ...hijos) {
+  const el = document.createElement(etiqueta);
+  for (const [k, v] of Object.entries(atributos ?? {})) {
+    if (v === undefined || v === null || v === false) continue;
+    if (k.startsWith('on')) el.addEventListener(k.slice(2), v);
+    else if (k === 'class') el.className = v;
+    else if (k in el && k !== 'list' && k !== 'form') el[k] = v;
+    else el.setAttribute(k, v === true ? '' : v);
+  }
+  for (const hijo of hijos.flat()) {
+    if (hijo === null || hijo === undefined || hijo === false) continue;
+    el.append(hijo);
+  }
+  return el;
+}
+
+function svg(ruta, tam = 20) {
+  const espacio = 'http://www.w3.org/2000/svg';
+  const s = document.createElementNS(espacio, 'svg');
+  for (const [k, v] of Object.entries({ width: tam, height: tam, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', 'stroke-width': 2, 'stroke-linecap': 'round', 'stroke-linejoin': 'round', 'aria-hidden': 'true' })) s.setAttribute(k, v);
+  const p = document.createElementNS(espacio, 'path');
+  p.setAttribute('d', ruta);
+  s.append(p);
+  return s;
+}
+const ICONOS = {
+  aviso: 'M12 9v4m0 4h.01M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z',
+  flecha: 'm6 9 6 6 6-6',
+  quitar: 'M18 6 6 18M6 6l12 12',
+  hecho: 'm5 12 5 5L20 7',
+};
+
+const leer = (ruta) => ruta.split('.').reduce((o, k) => o?.[k], estado);
+function escribir(ruta, valor) {
+  const partes = ruta.split('.');
+  const ultimo = partes.pop();
+  partes.reduce((o, k) => o[k], estado)[ultimo] = valor;
+  guardarBorrador();
+  pintarVista();
+}
+
+// --- Datos -----------------------------------------------------------------------------------
+
+const PERSONALIDAD = JSON.parse(document.getElementById('personalidad').textContent);
+const IDIOMAS = [['español', 'Español'], ['valenciano', 'Valenciano'], ['catalán', 'Catalán'], ['inglés', 'Inglés']];
+
+const JORNADA = () => [{ desde: '10:00', hasta: '14:00' }, { desde: '16:00', hasta: '20:00' }];
+let estado = {
+  negocio: { nombre: '', tipo: '', direccion: '', como_llegar: '' },
+  otros: { pagos: '', info: '' },
+  whatsapp: { numero: '', uso: '' },
+  agenda_actual: { usa: '', otra_app: '' },
+  equipo: [{ nombre: '' }],
+  horario: [[], JORNADA(), JORNADA(), JORNADA(), JORNADA(), JORNADA(), [{ desde: '10:00', hasta: '14:00' }]],
+  servicios: [],
+  reglas: { antelacion_min: 60, dias_max: 30, cancelar_horas: 24, politica_cancelacion: '' },
+  derivacion: { correo_aviso: '', atencion: 'apertura', modo: 'este_chat', otro_whatsapp: '' },
+  tono: { trato: 'tú', niveles: { ...PERSONALIDAD.estilos[0].niveles }, idioma: 'español' },
+  empresa: { razon_social: '', nif: '', direccion_fiscal: '', correo: '' },
+  legal: { acepta_condiciones: false, firmante: '' },
+};
+let enTapBook = false;
+/** Negocio dado de alta con npm run alta-tapbook: los servicios son los de su app, sin añadir ni quitar. */
+let soloTapbook = false;
+let catalogoTapbook = [];
+let nombreEnlace = '';
+let pasoActual = 0;
+let pasoMaximo = 0;
+let errores = {};
+
+const MODO_A_TIPO = { directa: 'fija', estimada: 'depende', solicitud: 'revisar', valoracion: 'visita_previa' };
+const TIPOS = {
+  fija: ['Siempre dura lo mismo', 'Se reserva directamente.'],
+  depende: ['Depende de unas preguntas', 'El asistente pregunta y calcula el tiempo con tus respuestas.'],
+  revisar: ['Tengo que verlo antes de dar cita', 'Recoge el caso, te lo pasa y tú le respondes con la cita.'],
+  visita_previa: ['Primero hago una visita corta', 'Reserva la visita y el servicio se agenda después.'],
+};
+// Tap&Book reserva siempre la duración que tiene el servicio en la app.
+const DEPENDE_TAPBOOK = 'El asistente pregunta. Si una respuesta añade tiempo, no reserva: te pasa la cita para que la confirmes tú.';
+const tipos = () => Object.entries(TIPOS).map(([v, [t, d]]) => [v, t, v === 'depende' && soloTapbook ? DEPENDE_TAPBOOK : d]);
+
+const servicioNuevo = () => ({ nombre: '', descripcion: '', duracion_min: 30, precio: '', tipo: 'fija', margen_min: 0, preguntas: [], _abierto: true });
+const preguntaNueva = (tipo) => (tipo === 'depende' ? { texto: '', opciones: [{ valor: '', minutos: 0 }, { valor: '', minutos: 15 }] } : { texto: '' });
+
+function aplicarTapBook(t) {
+  enTapBook = true;
+  soloTapbook = t.soloTapbook === true;
+  estado.negocio.nombre = t.negocio.nombre;
+  estado.negocio.tipo = t.negocio.tipo;
+  estado.negocio.direccion = t.negocio.direccion;
+  estado.agenda_actual = { usa: 'tapbook', otra_app: '' };
+  estado.tapbookEquipo = t.equipo;
+  estado.servicios = t.servicios.map((s, i) => ({
+    service_id: s.service_id,
+    nombre: s.nombre,
+    descripcion: s.descripcion,
+    duracion_min: s.duracion_min,
+    precio: s.precio || '',
+    tipo: MODO_A_TIPO[s.modo] ?? 'fija',
+    margen_min: s.margen_min ?? 0,
+    preguntas: (s.preguntas ?? []).map((p) => ({ texto: p.texto, ...(p.opciones && { opciones: p.opciones }) })),
+    _abierto: i === 0,
+  }));
+  catalogoTapbook = JSON.parse(JSON.stringify(estado.servicios));
+}
+
+/** Con Tap&Book, la lista es siempre la de la app de ahora. De lo guardado (borrador o envío anterior)
+ * solo se recupera cómo es la duración de cada servicio y sus preguntas. */
+function ajustarServiciosTapbook() {
+  if (!soloTapbook) return;
+  const guardados = new Map(estado.servicios.filter((s) => s?.service_id).map((s) => [s.service_id, s]));
+  estado.servicios = JSON.parse(JSON.stringify(catalogoTapbook)).map((c) => {
+    const g = guardados.get(c.service_id);
+    if (!g) return c;
+    return { ...c, tipo: TIPOS[g.tipo] ? g.tipo : c.tipo, preguntas: Array.isArray(g.preguntas) ? g.preguntas : c.preguntas, _abierto: g._abierto ?? c._abierto };
+  });
+}
+
+function mezclar(destino, origen) {
+  for (const [k, v] of Object.entries(origen ?? {})) {
+    if (v && typeof v === 'object' && !Array.isArray(v) && destino[k] && typeof destino[k] === 'object') mezclar(destino[k], v);
+    else destino[k] = v;
+  }
+}
+
+/** Deja el tono con la forma que acepta el servidor, venga de un borrador antiguo o de lo que ya se envió. */
+function limpiarTono() {
+  const t = estado.tono ?? {};
+  const niveles = {};
+  for (const d of PERSONALIDAD.dimensiones) {
+    const v = t.niveles?.[d.id];
+    niveles[d.id] = Number.isInteger(v) && v >= 0 && v < d.etiquetas.length ? v : d.defecto;
+  }
+  estado.tono = { trato: t.trato === 'usted' ? 'usted' : 'tú', niveles, idioma: IDIOMAS.some(([v]) => v === t.idioma) ? t.idioma : 'español' };
+}
+
+/** El estilo cuyos niveles coinciden con los elegidos. Si ha movido algo, ninguno. */
+const estiloActual = () => PERSONALIDAD.estilos.find((e) => PERSONALIDAD.dimensiones.every((d) => e.niveles[d.id] === estado.tono.niveles[d.id]));
+
+function guardarBorrador() {
+  // La página de personalidad no guarda borradores: lo que cuenta es lo guardado en el servidor.
+  if (SOLO_PERSONALIDAD) { marcarCambio(); return; }
+  try { localStorage.setItem(CLAVE_BORRADOR, JSON.stringify({ estado, pasoMaximo })); } catch { /* sin almacenamiento: se pierde el borrador al cerrar */ }
+}
+function recuperarBorrador() {
+  try {
+    const b = JSON.parse(localStorage.getItem(CLAVE_BORRADOR) ?? 'null');
+    if (b?.estado) { mezclar(estado, b.estado); pasoMaximo = b.pasoMaximo ?? 0; }
+  } catch { /* borrador ilegible: se empieza de cero */ }
+}
+function borrarBorrador() {
+  try { localStorage.removeItem(CLAVE_BORRADOR); } catch { /* nada que borrar */ }
+}
+
+/** Lo que se envía: solo los campos que acepta el servidor. */
+function cuerpoEnvio() {
+  const texto = (v) => (typeof v === 'string' ? v.trim() : v);
+  const numero = (v) => (v === '' || v === null || v === undefined ? undefined : Number(v));
+  const d = {
+    negocio: estado.negocio,
+    empresa: estado.empresa,
+    whatsapp: estado.whatsapp,
+    agenda_actual: enTapBook ? { usa: 'tapbook' } : { usa: estado.agenda_actual.usa, ...(estado.agenda_actual.usa === 'otra' && { otra_app: estado.agenda_actual.otra_app }) },
+    servicios: estado.servicios.map((s) => ({
+      ...(s.service_id && { service_id: s.service_id }),
+      nombre: texto(s.nombre),
+      descripcion: texto(s.descripcion) || undefined,
+      duracion_min: numero(s.duracion_min),
+      precio: numero(s.precio),
+      tipo: s.tipo,
+      margen_min: numero(s.margen_min) ?? 0,
+      preguntas: s.tipo === 'depende'
+        ? s.preguntas.map((p) => ({ texto: texto(p.texto), opciones: (p.opciones ?? []).map((o) => ({ valor: texto(o.valor), minutos: numero(o.minutos) ?? 0 })) }))
+        : s.tipo === 'revisar' ? s.preguntas.map((p) => ({ texto: texto(p.texto) })) : [],
+    })),
+    reglas: { antelacion_min: Number(estado.reglas.antelacion_min), dias_max: Number(estado.reglas.dias_max), cancelar_horas: Number(estado.reglas.cancelar_horas), politica_cancelacion: estado.reglas.politica_cancelacion },
+    derivacion: { correo_aviso: estado.derivacion.correo_aviso, atencion: estado.derivacion.atencion, modo: estado.derivacion.modo, ...(estado.derivacion.modo === 'otro_whatsapp' && { otro_whatsapp: estado.derivacion.otro_whatsapp }) },
+    tono: { trato: estado.tono.trato, niveles: estado.tono.niveles, idioma: estado.tono.idioma },
+    otros: estado.otros,
+    legal: estado.legal,
+  };
+  if (!enTapBook) {
+    d.equipo = estado.equipo.filter((p) => p.nombre.trim());
+    d.horario = estado.horario;
+  }
+  return d;
+}
+
+// --- Validación por pasos. La definitiva la hace el servidor; esto evita viajes y da el error en su sitio. ---
+
+const OBLIGATORIO = 'Este campo es obligatorio';
+const LETRAS_DNI = 'TRWAGMYFPDXBNJZSQVHLCKE';
+function nifValido(valor) {
+  const nif = valor.toUpperCase().replace(/[\s.-]/g, '');
+  if (/^[A-HJ-NP-SUVW]\d{7}[0-9A-J]$/.test(nif)) return true;
+  const dni = /^\d{8}[A-Z]$/.test(nif) ? nif : /^[XYZ]\d{7}[A-Z]$/.test(nif) ? nif.replace('X', '0').replace('Y', '1').replace('Z', '2') : null;
+  return !!dni && LETRAS_DNI[Number(dni.slice(0, 8)) % 23] === dni[8];
+}
+const correoValido = (c) => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(c.trim());
+const telefonoValido = (t) => /^[1-9]\d{7,14}$/.test(t.replace(/[^\d+]/g, '').replace(/^\+/, '').replace(/^00/, '').replace(/^([6789]\d{8})$/, '34$1'));
+const TEL_MAL = 'Revisa el número: escríbelo con el prefijo, por ejemplo +34 600 000 000';
+
+function validarPaso(id) {
+  const e = {};
+  const exigir = (ruta) => { if (!String(leer(ruta) ?? '').trim()) e[ruta] = OBLIGATORIO; };
+  if (id === 'negocio') ['negocio.nombre', 'negocio.tipo', 'negocio.direccion'].forEach(exigir);
+  if (id === 'whatsapp') {
+    if (!telefonoValido(estado.whatsapp.numero)) e['whatsapp.numero'] = TEL_MAL;
+    if (!estado.whatsapp.uso) e['whatsapp.uso'] = 'Elige qué tipo de número es';
+  }
+  if (id === 'equipo' && !enTapBook) {
+    if (!estado.equipo.some((p) => p.nombre.trim())) e.equipo = 'Añade al menos una persona';
+    if (!estado.agenda_actual.usa) e['agenda_actual.usa'] = 'Dinos qué usas ahora';
+    if (!estado.horario.some((d) => d.length)) e.horario = 'Indica al menos un día de apertura';
+    estado.horario.forEach((dia, d) => dia.forEach((t, i) => { if (t.desde >= t.hasta) e[`horario.${d}.${i}`] = 'La hora de fin debe ser posterior a la de inicio'; }));
+  }
+  if (id === 'servicios') {
+    if (!estado.servicios.length) e.servicios = 'Añade al menos un servicio';
+    estado.servicios.forEach((s, i) => {
+      if (!s.nombre.trim()) e[`servicios.${i}.nombre`] = OBLIGATORIO;
+      if (!(Number(s.duracion_min) >= 5 && Number(s.duracion_min) <= 600)) e[`servicios.${i}.duracion_min`] = 'Entre 5 y 600 minutos';
+      if (s.tipo === 'depende') {
+        if (!s.preguntas.length) e[`servicios.${i}.preguntas`] = 'Añade al menos una pregunta que cambie la duración';
+        s.preguntas.forEach((p, j) => {
+          if (!p.texto.trim()) e[`servicios.${i}.preguntas.${j}.texto`] = OBLIGATORIO;
+          const valores = (p.opciones ?? []).map((o) => o.valor.trim().toLowerCase());
+          if (valores.length < 2 || valores.some((v) => !v)) e[`servicios.${i}.preguntas.${j}.opciones`] = 'Cada pregunta necesita al menos dos respuestas con texto';
+          else if (new Set(valores).size !== valores.length) e[`servicios.${i}.preguntas.${j}.opciones`] = 'Hay respuestas repetidas';
+          else if ((p.opciones ?? []).some((o) => !(Number(o.minutos) >= 0 && Number(o.minutos) <= 300))) e[`servicios.${i}.preguntas.${j}.opciones`] = 'Los minutos que añade cada respuesta van de 0 a 300';
+        });
+      }
+      if (s.tipo === 'revisar') s.preguntas.forEach((p, j) => { if (!p.texto.trim()) e[`servicios.${i}.preguntas.${j}.texto`] = OBLIGATORIO; });
+    });
+  }
+  if (id === 'derivacion') {
+    if (!correoValido(estado.derivacion.correo_aviso)) e['derivacion.correo_aviso'] = 'Revisa el correo: no parece correcto';
+    if (estado.derivacion.modo === 'otro_whatsapp' && !telefonoValido(estado.derivacion.otro_whatsapp)) e['derivacion.otro_whatsapp'] = TEL_MAL;
+  }
+  if (id === 'legal') {
+    ['empresa.razon_social', 'empresa.direccion_fiscal', 'legal.firmante'].forEach(exigir);
+    if (!nifValido(estado.empresa.nif)) e['empresa.nif'] = 'Revisa el NIF: no parece correcto';
+    if (!correoValido(estado.empresa.correo)) e['empresa.correo'] = 'Revisa el correo: no parece correcto';
+    if (!estado.legal.acepta_condiciones) e['legal.acepta_condiciones'] = 'Hay que aceptar las condiciones para continuar';
+  }
+  return e;
+}
+
+// --- Campos -----------------------------------------------------------------------------------
+
+let contadorId = 0;
+const nuevoId = () => `c${++contadorId}`;
+
+function mensajeError(ruta) {
+  return errores[ruta] ? h('p', { class: 'error', 'data-error': ruta, role: 'alert' }, errores[ruta]) : null;
+}
+
+function campo(ruta, etiqueta, opciones = {}) {
+  const { tipo = 'text', ayuda, opcional, area, disabled, placeholder, autocomplete, modo, max, min, sufijo, elementos } = opciones;
+  const id = nuevoId();
+  const idAyuda = ayuda ? `${id}-a` : undefined;
+  const comunes = {
+    id,
+    disabled,
+    placeholder,
+    autocomplete,
+    'data-campo': ruta,
+    'aria-describedby': idAyuda,
+    'aria-invalid': errores[ruta] ? 'true' : undefined,
+    required: !opcional,
+  };
+  const valor = leer(ruta) ?? '';
+  let control;
+  if (elementos) {
+    control = h('select', { ...comunes, onchange: (e) => escribir(ruta, e.target.value) }, elementos.map(([v, t]) => h('option', { value: String(v), selected: String(v) === String(valor) }, t)));
+  } else if (area) {
+    control = h('textarea', { ...comunes, maxLength: max, rows: 3, value: valor, oninput: (e) => escribir(ruta, e.target.value) });
+    control.value = valor;
+  } else {
+    control = h('input', { ...comunes, type: tipo, maxLength: tipo === 'number' ? undefined : max, min, max: tipo === 'number' ? max : undefined, inputMode: modo, value: valor, oninput: (e) => escribir(ruta, e.target.value) });
+  }
+  return h('div', { class: `campo${errores[ruta] ? ' invalido' : ''}` },
+    h('label', { htmlFor: id }, etiqueta, opcional ? h('span', { class: 'opcional' }, ' (opcional)') : null),
+    sufijo ? h('div', { class: 'sufijo' }, control, h('span', null, sufijo)) : control,
+    ayuda ? h('p', { class: 'ayuda', id: idAyuda }, ayuda) : null,
+    mensajeError(ruta));
+}
+
+function opcionesRadio(ruta, etiqueta, lista, alCambiar) {
+  const nombre = nuevoId();
+  return h('fieldset', { class: `campo${errores[ruta] ? ' invalido' : ''}`, style: 'border:0;padding:0;margin:0 0 20px', 'data-campo': ruta },
+    h('legend', { class: 'etiqueta', style: 'padding:0' }, etiqueta),
+    h('div', { class: 'opciones' }, lista.map(([v, titulo, detalle]) =>
+      h('label', { class: 'opcion' },
+        h('input', { type: 'radio', name: nombre, value: v, 'data-foco': `${ruta}=${v}`, checked: leer(ruta) === v, onchange: () => { escribir(ruta, v); alCambiar?.(); } }),
+        h('span', null, h('strong', null, titulo), detalle ? h('span', null, detalle) : null)))),
+    mensajeError(ruta));
+}
+
+function segmentos(ruta, etiqueta, lista) {
+  const nombre = nuevoId();
+  return h('fieldset', { class: 'campo', style: 'border:0;padding:0;margin:0 0 20px' },
+    h('legend', { class: 'etiqueta', style: 'padding:0' }, etiqueta),
+    h('div', { class: 'segmentos' }, lista.map(([v, titulo]) =>
+      h('label', { class: 'opcion' },
+        h('input', { type: 'radio', name: nombre, value: v, checked: leer(ruta) === v, onchange: () => escribir(ruta, v) }),
+        h('strong', null, titulo)))));
+}
+
+// --- Cómo habla: un estilo de partida y deslizadores para afinarlo. -------------------------
+
+let masAjustesAbierto = false;
+const lleno = (d, v) => `${(v / (d.etiquetas.length - 1)) * 100}%`;
+const sugiereExtras = () => estado.tono.niveles.iniciativa === PERSONALIDAD.dimensiones.find((d) => d.id === 'iniciativa').etiquetas.length - 1;
+
+function pintarEstilos() {
+  const nombre = nuevoId();
+  const actual = estiloActual();
+  return h('fieldset', { class: 'campo', style: 'border:0;padding:0;margin:0 0 20px' },
+    h('legend', { class: 'etiqueta', style: 'padding:0' }, 'Estilo'),
+    h('div', { class: 'opciones' }, PERSONALIDAD.estilos.map((e) =>
+      h('label', { class: 'opcion' },
+        h('input', { type: 'radio', name: nombre, value: e.id, 'data-estilo': '', 'data-foco': `estilo=${e.id}`, checked: actual?.id === e.id, onchange: () => elegirEstilo(e) }),
+        h('span', null, h('strong', null, e.nombre), h('span', null, e.descripcion))))),
+    h('p', { class: 'ayuda', 'data-a-medida': '', hidden: !!actual }, 'Lo has ajustado a tu medida. Si eliges un estilo, vuelves a empezar desde él.'));
+}
+
+function deslizador(d) {
+  const id = nuevoId();
+  const v = estado.tono.niveles[d.id];
+  return h('div', { class: 'ajuste' },
+    h('div', { class: 'ajuste-cabeza' },
+      h('label', { htmlFor: id }, d.nombre),
+      h('span', { class: 'ajuste-valor', 'data-valor': d.id, 'aria-hidden': 'true' }, d.etiquetas[v])),
+    h('input', {
+      type: 'range', id, min: 0, max: d.etiquetas.length - 1, step: 1, value: v,
+      'data-nivel': d.id, 'aria-valuetext': d.etiquetas[v], style: `--lleno:${lleno(d, v)}`,
+      oninput: (e) => moverNivel(d, Number(e.target.value)),
+    }),
+    h('div', { class: 'ajuste-extremos', 'aria-hidden': 'true' }, h('span', null, d.extremos[0]), h('span', null, d.extremos[1])),
+    d.id === 'iniciativa' ? h('p', { class: 'ayuda', 'data-nota': 'iniciativa', hidden: !sugiereExtras() }, 'También sugerirá servicios de tu lista que encajen con lo que pide el cliente, sin insistir.') : null);
+}
+
+function elegirEstilo(e) {
+  estado.tono.niveles = { ...e.niveles };
+  guardarBorrador();
+  actualizarTono();
+  pintarVista();
+}
+
+function moverNivel(d, valor) {
+  if (estado.tono.niveles[d.id] === valor) return;
+  estado.tono.niveles[d.id] = valor;
+  guardarBorrador();
+  actualizarTono();
+  pintarVista();
+}
+
+/** Sin repintar el paso: un deslizador que se está arrastrando no puede perder el foco. */
+function actualizarTono() {
+  const caja = document.querySelector('[data-cuerpo]');
+  if (!caja) return;
+  for (const d of PERSONALIDAD.dimensiones) {
+    const v = estado.tono.niveles[d.id];
+    const control = caja.querySelector(`[data-nivel="${d.id}"]`);
+    if (control) {
+      if (Number(control.value) !== v) control.value = v;
+      control.style.setProperty('--lleno', lleno(d, v));
+      control.setAttribute('aria-valuetext', d.etiquetas[v]);
+    }
+    const valor = caja.querySelector(`[data-valor="${d.id}"]`);
+    if (valor) valor.textContent = d.etiquetas[v];
+  }
+  const actual = estiloActual();
+  caja.querySelectorAll('[data-estilo]').forEach((r) => { r.checked = r.value === actual?.id; });
+  const medida = caja.querySelector('[data-a-medida]');
+  if (medida) medida.hidden = !!actual;
+  const nota = caja.querySelector('[data-nota="iniciativa"]');
+  if (nota) nota.hidden = !sugiereExtras();
+}
+
+function pintarTono() {
+  const principales = PERSONALIDAD.dimensiones.filter((d) => d.principal);
+  const otras = PERSONALIDAD.dimensiones.filter((d) => !d.principal);
+  const nombres = otras.map((d, i) => (i ? d.nombre.toLowerCase() : d.nombre));
+  return [
+    segmentos('tono.trato', 'Trato', [['tú', 'De tú'], ['usted', 'De usted']]),
+    pintarEstilos(),
+    h('h2', null, 'Afínalo a tu gusto'),
+    principales.map(deslizador),
+    h('details', { class: 'mas', open: masAjustesAbierto, ontoggle: (e) => { masAjustesAbierto = e.target.open; } },
+      h('summary', null,
+        h('span', null, 'Más ajustes', h('small', null, `${nombres.slice(0, -1).join(', ')} y ${nombres.at(-1)}`)),
+        svg(ICONOS.flecha)),
+      otras.map(deslizador)),
+    h('div', { class: 'vista-en-linea', id: 'vista-linea', role: 'region', 'aria-label': 'Vista previa de una conversación' }),
+    campo('tono.idioma', 'Idioma principal', { elementos: IDIOMAS, ayuda: 'Si el cliente escribe en otro idioma, le contesta en el suyo.' }),
+  ];
+}
+
+const aviso = (...parrafos) => h('div', { class: 'aviso' }, svg(ICONOS.aviso), h('div', null, parrafos.map((p) => h('p', null, p))));
+
+// --- Pasos ------------------------------------------------------------------------------------
+
+const PASOS = [
+  {
+    id: 'negocio', corto: 'Tu negocio', titulo: 'Tu negocio',
+    intro: 'Es lo que el asistente podrá contar a tus clientes. Lo que no esté aquí, dirá que no lo sabe y ofrecerá hablar contigo.',
+    pinta: () => [
+      campo('negocio.nombre', 'Nombre del negocio', { max: 80, autocomplete: 'organization', placeholder: 'Empire Barber' }),
+      campo('negocio.tipo', 'A qué os dedicáis', { max: 40, placeholder: 'Barbería, centro de estética, manicura…' }),
+      campo('negocio.direccion', 'Dirección', { max: 160, autocomplete: 'street-address' }),
+      campo('negocio.como_llegar', 'Cómo llegar', { opcional: true, max: 200, placeholder: 'Junto al metro, aparcamiento en la plaza…' }),
+      campo('otros.pagos', 'Formas de pago', { opcional: true, max: 200, placeholder: 'Tarjeta, Bizum o efectivo' }),
+      campo('otros.info', 'Otras cosas que suelen preguntarte', { opcional: true, area: true, max: 500, ayuda: 'Máximo 500 caracteres. No pongas nada que no quieras que sepan tus clientes.' }),
+      h('p', { class: 'ayuda' }, 'Lo que escribes se guarda en este dispositivo para que puedas seguir luego, y se borra al enviarlo.'),
+    ],
+  },
+  {
+    id: 'whatsapp', corto: 'Tu WhatsApp', titulo: 'Tu WhatsApp',
+    intro: 'Tus clientes escribirán a este número. Lo conectaremos contigo más adelante: aquí todavía no se activa nada.',
+    pinta: () => [
+      campo('whatsapp.numero', 'Número de WhatsApp', { tipo: 'tel', max: 20, autocomplete: 'tel', placeholder: '+34 600 000 000', modo: 'tel' }),
+      opcionesRadio('whatsapp.uso', '¿Qué número es?', [
+        ['nuevo', 'Uno nuevo, solo para esto', 'Lo más sencillo: el asistente atiende ese número.'],
+        ['solo_negocio', 'El WhatsApp del negocio', 'Ya lo usas con clientes. Podrás seguir contestando desde la app WhatsApp Business.'],
+        ['personal', 'Mi WhatsApp personal', 'Se puede, pero no lo recomendamos.'],
+      ], repintarPaso),
+      estado.whatsapp.uso === 'personal' ? aviso(
+        'El asistente contestaría a todo el que te escriba, también a tu familia y tus amigos, y esos mensajes pasarían por nuestros sistemas.',
+        'Además, en tus chats individuales dejarías de tener mensajes temporales, de ver una vez y ubicación en tiempo real. Te recomendamos un número solo para el negocio. Lo hablamos antes de conectarlo.') : null,
+    ],
+  },
+  {
+    id: 'equipo', corto: 'Equipo y horario', titulo: 'Equipo y horario',
+    intro: () => (enTapBook ? 'Esto ya lo tienes en Tap&Book, así que no hace falta que lo escribas otra vez.' : 'Con esto preparamos tu agenda en Tap&Book, que es donde el asistente apuntará las citas.'),
+    pinta: () => (enTapBook ? [
+      h('p', { class: 'etiqueta' }, 'Quién atiende'),
+      h('ul', { class: 'chips' }, (estado.tapbookEquipo ?? []).map((n) => h('li', null, n))),
+      h('p', { class: 'ayuda', style: 'margin-top:16px' }, 'El asistente usa el equipo, el horario y los festivos de tu agenda. Si algo no está bien, cámbialo en la app: se aplica solo.'),
+    ] : [
+      opcionesRadio('agenda_actual.usa', '¿Con qué llevas las citas ahora?', [
+        ['tapbook', 'Ya uso Tap&Book'],
+        ['otra', 'Con otra aplicación'],
+        ['ninguna', 'Con libreta, WhatsApp o de memoria'],
+      ], repintarPaso),
+      estado.agenda_actual.usa === 'otra' ? h('div', null,
+        campo('agenda_actual.otra_app', '¿Cuál?', { opcional: true, max: 60, placeholder: 'Booksy, Treatwell…' }),
+        aviso('Hoy el asistente solo apunta citas en Tap&Book. Dos agendas a la vez acabarían en citas duplicadas, así que lo hablamos contigo antes de seguir.')) : null,
+      h('h2', null, 'Quién atiende'),
+      h('div', { 'data-campo': 'equipo' }, estado.equipo.map((p, i) => h('div', { class: 'persona' },
+        h('input', { type: 'text', maxLength: 40, value: p.nombre, placeholder: 'Nombre', 'aria-label': `Persona ${i + 1}`, oninput: (e) => { p.nombre = e.target.value; guardarBorrador(); } }),
+        estado.equipo.length > 1 ? h('button', { type: 'button', class: 'icono', 'aria-label': `Quitar a ${p.nombre || 'esta persona'}`, onclick: () => { estado.equipo.splice(i, 1); guardarBorrador(); repintarPaso(); } }, svg(ICONOS.quitar)) : h('span')))),
+      mensajeError('equipo'),
+      h('button', { type: 'button', class: 'enlace', onclick: () => { estado.equipo.push({ nombre: '' }); repintarPaso(); } }, 'Añadir otra persona'),
+      h('h2', null, 'Cuándo abrís'),
+      h('div', { 'data-campo': 'horario' }, [1, 2, 3, 4, 5, 6, 0].map(pintarDia)),
+      mensajeError('horario'),
+      h('button', { type: 'button', class: 'enlace', onclick: copiarLunes }, 'Copiar el lunes de martes a viernes'),
+    ]),
+  },
+  {
+    id: 'servicios', corto: 'Servicios', titulo: 'Tus servicios',
+    intro: () => (soloTapbook
+      ? 'Estos son los servicios activos de tu Tap&Book. Dinos cómo es la duración de cada uno para que el asistente no te descuadre la agenda.'
+      : 'Lo importante es cuánto ocupa cada uno. Si no siempre dura lo mismo, el asistente pregunta lo que haga falta para no descuadrarte la agenda.'),
+    vista: true,
+    pinta: () => [
+      h('div', { 'data-campo': 'servicios' }, estado.servicios.map(pintarServicio)),
+      mensajeError('servicios'),
+      soloTapbook
+        ? (estado.servicios.length
+          ? h('p', { class: 'ayuda' }, 'Si falta alguno, créalo en la app de Tap&Book y vuelve a abrir este enlace. Lo que ya has rellenado se queda guardado.')
+          : aviso('Tu Tap&Book todavía no tiene servicios activos. Créalos en la app y vuelve a abrir este enlace.'))
+        : h('button', { type: 'button', class: 'boton fantasma', style: 'width:100%', onclick: () => { estado.servicios.forEach((s) => (s._abierto = false)); estado.servicios.push(servicioNuevo()); guardarBorrador(); repintarPaso(); pintarVista(); } }, 'Añadir servicio'),
+    ],
+  },
+  {
+    id: 'reglas', corto: 'Reservas', titulo: 'Cómo se reserva',
+    intro: 'El asistente no puede saltarse estas reglas, aunque el cliente insista.',
+    pinta: () => [
+      campo('reglas.antelacion_min', 'Antelación mínima para reservar', { elementos: [[0, 'Sin mínimo'], [30, '30 minutos'], [60, '1 hora'], [120, '2 horas'], [240, '4 horas'], [1440, '1 día']] }),
+      campo('reglas.dias_max', 'Hasta cuándo se puede reservar', { elementos: [[7, '1 semana vista'], [14, '2 semanas vista'], [30, '1 mes vista'], [60, '2 meses vista'], [90, '3 meses vista']] }),
+      campo('reglas.cancelar_horas', 'Cancelar o cambiar por el chat', { elementos: [[0, 'Hasta el último momento'], [2, 'Hasta 2 horas antes'], [4, 'Hasta 4 horas antes'], [12, 'Hasta 12 horas antes'], [24, 'Hasta 24 horas antes'], [48, 'Hasta 48 horas antes']], ayuda: 'Con menos antelación, el asistente le dirá que hable contigo.' }),
+      campo('reglas.politica_cancelacion', 'Tu política de cancelación', { opcional: true, area: true, max: 300, ayuda: 'Si la dejas vacía, explicamos el plazo que acabas de elegir.' }),
+    ],
+  },
+  {
+    id: 'derivacion', corto: 'Si no puede seguir', titulo: 'Si el asistente no puede seguir',
+    intro: 'Pasa cuando el cliente pide hablar con alguien, se queja, tiene una urgencia o el asistente no consigue resolverlo. A partir de ahí deja de contestar en ese chat.',
+    pinta: () => [
+      opcionesRadio('derivacion.modo', '¿Dónde atendéis al cliente?', [
+        ['este_chat', 'En este mismo chat', 'Contestas desde tu WhatsApp Business y el asistente se queda callado 24 horas.'],
+        ['otro_whatsapp', 'En otro WhatsApp', 'El asistente le da otro número. El chat no se traslada: el cliente tiene que escribir allí.'],
+      ], repintarPaso),
+      estado.derivacion.modo === 'otro_whatsapp' ? campo('derivacion.otro_whatsapp', 'El otro WhatsApp', { tipo: 'tel', max: 20, placeholder: '+34 600 000 000', modo: 'tel' }) : null,
+      campo('derivacion.atencion', '¿Cuándo le atenderéis?', { elementos: [['apertura', 'En horario de apertura'], ['laborables', 'De lunes a viernes, en horario de apertura'], ['lunes_sabado', 'De lunes a sábado, en horario de apertura']], ayuda: 'Se lo dirá al cliente para que sepa cuándo esperar respuesta.' }),
+      campo('derivacion.correo_aviso', 'Correo para los avisos', { tipo: 'email', max: 160, autocomplete: 'email', ayuda: 'Te escribimos aquí cada vez que alguien necesite que le atiendas.' }),
+      h('div', { class: 'proximamente' }, h('span', null, 'Aviso por WhatsApp al profesional'), h('span', null, 'Próximamente')),
+    ],
+  },
+  {
+    id: 'tono', corto: 'Cómo habla', titulo: 'Cómo habla tu asistente',
+    intro: 'Elige el estilo que más se parezca a tu negocio y afínalo mirando el ejemplo. Si te preguntan, siempre dirá que es un asistente automático.',
+    vista: true,
+    // En el móvil el ejemplo va entre los deslizadores y el idioma, para ver el cambio sin bajar hasta el final.
+    vistaEnLinea: true,
+    pinta: pintarTono,
+  },
+  {
+    id: 'legal', corto: 'Revisar y enviar', titulo: 'Revisa y envía',
+    intro: 'Lo revisamos antes de activar nada. Hasta entonces, tu asistente no contesta a nadie.',
+    pinta: pintarLegal,
+  },
+];
+
+function pintarDia(d) {
+  const nombres = ['Domingo', 'Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado'];
+  const tramos = estado.horario[d];
+  return h('div', { class: 'dia' },
+    h('label', { class: 'dia-nombre' },
+      h('input', { type: 'checkbox', checked: tramos.length > 0, onchange: (e) => { estado.horario[d] = e.target.checked ? [{ desde: '10:00', hasta: '14:00' }] : []; guardarBorrador(); repintarPaso(); } }),
+      nombres[d]),
+    h('div', null,
+      tramos.length === 0 ? h('div', { class: 'cerrado', style: 'min-height:44px;display:flex;align-items:center' }, 'Cerrado') : null,
+      tramos.map((t, i) => h('div', null,
+        h('div', { class: 'tramo' },
+          h('input', { type: 'time', value: t.desde, 'aria-label': `${nombres[d]}, desde`, class: errores[`horario.${d}.${i}`] ? 'invalido' : '', oninput: (e) => { t.desde = e.target.value; guardarBorrador(); } }),
+          h('span', null, 'a'),
+          h('input', { type: 'time', value: t.hasta, 'aria-label': `${nombres[d]}, hasta`, class: errores[`horario.${d}.${i}`] ? 'invalido' : '', oninput: (e) => { t.hasta = e.target.value; guardarBorrador(); } }),
+          tramos.length > 1 ? h('button', { type: 'button', class: 'icono', 'aria-label': 'Quitar este tramo', onclick: () => { tramos.splice(i, 1); guardarBorrador(); repintarPaso(); } }, svg(ICONOS.quitar)) : h('span')),
+        mensajeError(`horario.${d}.${i}`))),
+      tramos.length === 1 ? h('button', { type: 'button', class: 'enlace', onclick: () => { tramos.push({ desde: '16:00', hasta: '20:00' }); guardarBorrador(); repintarPaso(); } }, 'Añadir tarde') : null));
+}
+
+function copiarLunes() {
+  for (const d of [2, 3, 4, 5]) estado.horario[d] = estado.horario[1].map((t) => ({ ...t }));
+  guardarBorrador();
+  repintarPaso();
+}
+
+function resumenServicio(s) {
+  const tiempo = s.tipo === 'revisar' ? 'tú decides el tiempo' : s.tipo === 'depende' ? `desde ${s.duracion_min} min` : `${s.duracion_min} min`;
+  return `${TIPOS[s.tipo][0]} · ${tiempo}`;
+}
+
+function pintarServicio(s, i) {
+  const base = `servicios.${i}`;
+  const conError = Object.keys(errores).some((k) => k.startsWith(`${base}.`));
+  const abierto = s._abierto || conError;
+  return h('div', { class: `servicio${abierto ? ' abierto' : ''}` },
+    h('button', { type: 'button', class: 'servicio-cabeza', 'aria-expanded': abierto ? 'true' : 'false', onclick: () => { s._abierto = !abierto; guardarBorrador(); repintarPaso(); pintarVista(); } },
+      h('span', null, h('strong', null, s.nombre || 'Servicio nuevo'), h('small', null, resumenServicio(s))),
+      svg(ICONOS.flecha)),
+    abierto ? h('div', { class: 'servicio-cuerpo' },
+      campo(`${base}.nombre`, 'Nombre', { max: 60, disabled: !!s.service_id, placeholder: 'Corte, semipermanente…' }),
+      soloTapbook && !s.descripcion ? null : campo(`${base}.descripcion`, 'Qué incluye', { opcional: !soloTapbook, area: true, max: 200, disabled: soloTapbook }),
+      h('div', { class: 'fila' },
+        campo(`${base}.duracion_min`, s.tipo === 'visita_previa' ? 'Dura la visita' : s.tipo === 'depende' ? 'Dura como mínimo' : s.tipo === 'revisar' ? 'Dura, más o menos' : 'Dura', { tipo: 'number', modo: 'numeric', min: 5, max: 600, sufijo: 'min', disabled: !!s.service_id }),
+        campo(`${base}.precio`, s.tipo === 'depende' ? 'Precio desde' : 'Precio', { tipo: 'number', modo: 'decimal', min: 0, max: 100000, sufijo: '€', opcional: true, disabled: !!s.service_id })),
+      s.service_id ? h('p', { class: 'ayuda', style: 'margin:-12px 0 20px' }, soloTapbook ? 'Estos datos vienen de Tap&Book. Se cambian en la app.' : 'El nombre, la duración y el precio vienen de Tap&Book. Se cambian en la app.') : null,
+      opcionesRadio(`${base}.tipo`, '¿Cómo es su duración?', tipos(), () => {
+        if (s.tipo === 'depende' && !s.preguntas.length) s.preguntas.push(preguntaNueva('depende'));
+        if (s.tipo === 'depende') s.preguntas.forEach((p) => { if (!p.opciones) Object.assign(p, { opciones: preguntaNueva('depende').opciones }); });
+        guardarBorrador();
+        repintarPaso();
+      }),
+      s.tipo === 'depende' || s.tipo === 'revisar' ? pintarPreguntas(s, base) : null,
+      soloTapbook ? null : campo(`${base}.margen_min`, 'Tiempo libre después', { elementos: [[0, 'Nada'], [5, '5 minutos'], [10, '10 minutos'], [15, '15 minutos'], [20, '20 minutos'], [30, '30 minutos']], ayuda: 'Para limpiar o preparar. La agenda lo reserva, pero al cliente no se le cuenta.' }),
+      s.service_id ? null : h('button', { type: 'button', class: 'enlace quitar', onclick: () => { estado.servicios.splice(i, 1); guardarBorrador(); repintarPaso(); pintarVista(); } }, 'Quitar este servicio')) : null);
+}
+
+function pintarPreguntas(s, base) {
+  const depende = s.tipo === 'depende';
+  return h('div', { 'data-campo': `${base}.preguntas` },
+    h('p', { class: 'etiqueta' }, depende ? 'Qué pregunta y cuánto tiempo añade cada respuesta' : 'Qué tiene que preguntarle', h('span', { class: 'opcional' }, depende ? '' : ' (opcional)')),
+    depende && soloTapbook ? h('p', { class: 'ayuda', style: 'margin:-4px 0 12px' }, `Con «+0 min» reserva directamente ${s.duracion_min} min, lo que dura en Tap&Book. Con más, te pasa la cita a ti.`) : null,
+    s.preguntas.map((p, j) => h('div', { class: 'pregunta' },
+      h('div', { class: 'persona' },
+        h('input', { type: 'text', maxLength: 120, value: p.texto, 'data-campo': `${base}.preguntas.${j}.texto`, placeholder: depende ? '¿Llevas algo que haya que retirar?' : '¿Qué tienes en mente?', 'aria-label': `Pregunta ${j + 1}`, class: errores[`${base}.preguntas.${j}.texto`] ? 'invalido' : '', oninput: (e) => { p.texto = e.target.value; guardarBorrador(); pintarVista(); } }),
+        h('button', { type: 'button', class: 'icono', 'aria-label': 'Quitar esta pregunta', onclick: () => { s.preguntas.splice(j, 1); guardarBorrador(); repintarPaso(); pintarVista(); } }, svg(ICONOS.quitar))),
+      mensajeError(`${base}.preguntas.${j}.texto`),
+      depende ? h('div', { 'data-campo': `${base}.preguntas.${j}.opciones` },
+        (p.opciones ?? []).map((o, k) => h('div', { class: 'respuesta' },
+          h('input', { type: 'text', maxLength: 40, value: o.valor, placeholder: `Respuesta ${k + 1}`, 'aria-label': `Respuesta ${k + 1}`, oninput: (e) => { o.valor = e.target.value; guardarBorrador(); pintarVista(); } }),
+          h('div', { class: 'sufijo' }, h('input', { type: 'number', inputMode: 'numeric', min: 0, max: 300, value: o.minutos, 'aria-label': `Minutos que añade la respuesta ${k + 1}`, oninput: (e) => { o.minutos = e.target.value; guardarBorrador(); } }), h('span', null, '+ min')),
+          (p.opciones.length > 2) ? h('button', { type: 'button', class: 'icono', 'aria-label': `Quitar la respuesta ${k + 1}`, onclick: () => { p.opciones.splice(k, 1); guardarBorrador(); repintarPaso(); pintarVista(); } }, svg(ICONOS.quitar)) : h('span'))),
+        mensajeError(`${base}.preguntas.${j}.opciones`),
+        (p.opciones?.length ?? 0) < 6 ? h('button', { type: 'button', class: 'enlace', onclick: () => { p.opciones.push({ valor: '', minutos: 0 }); guardarBorrador(); repintarPaso(); } }, 'Añadir respuesta') : null) : null)),
+    mensajeError(`${base}.preguntas`),
+    s.preguntas.length < 5 ? h('button', { type: 'button', class: 'enlace', style: 'margin-bottom:12px', onclick: () => { s.preguntas.push(preguntaNueva(s.tipo)); guardarBorrador(); repintarPaso(); pintarVista(); } }, 'Añadir pregunta') : null);
+}
+
+function pintarLegal() {
+  const irA = (id) => () => irAlPaso(PASOS.findIndex((p) => p.id === id));
+  const fila = (titulo, valor, id) => h('div', null, h('dt', null, titulo), h('dd', null, valor), h('button', { type: 'button', class: 'enlace', 'aria-label': `Cambiar: ${titulo}`, onclick: irA(id) }, 'Cambiar'));
+  const USO = { nuevo: 'número nuevo', solo_negocio: 'WhatsApp del negocio', personal: 'WhatsApp personal' };
+  return [
+    h('dl', { class: 'repaso' },
+      fila('Negocio', `${estado.negocio.nombre} · ${estado.negocio.direccion}`, 'negocio'),
+      fila('WhatsApp', `${estado.whatsapp.numero} · ${USO[estado.whatsapp.uso] ?? ''}`, 'whatsapp'),
+      fila('Servicios', estado.servicios.map((s) => s.nombre).join(', ') || 'Ninguno', 'servicios'),
+      fila('Si no puede seguir', estado.derivacion.modo === 'otro_whatsapp' ? `Le da otro WhatsApp: ${estado.derivacion.otro_whatsapp}` : 'Sigues tú en el mismo chat', 'derivacion'),
+      fila('Cómo habla', `${estiloActual()?.nombre ?? 'A tu medida'}, de ${estado.tono.trato}`, 'tono')),
+    h('h2', null, 'Datos para el contrato'),
+    h('p', { class: 'ayuda', style: 'margin:-6px 0 16px' }, 'No se comparten con tus clientes. Si eres autónomo, pon tu nombre y apellidos tal como en Hacienda.'),
+    campo('empresa.razon_social', 'Razón social o nombre completo', { max: 120, autocomplete: 'organization' }),
+    h('div', { class: 'fila se-apila' },
+      campo('empresa.nif', 'NIF', { max: 20, placeholder: '12345678Z' }),
+      campo('empresa.correo', 'Correo de contacto', { tipo: 'email', max: 160, autocomplete: 'email' })),
+    campo('empresa.direccion_fiscal', 'Dirección fiscal', { max: 160 }),
+    campo('legal.firmante', 'Tu nombre y apellidos', { max: 80, autocomplete: 'name', ayuda: 'Quien acepta en nombre del negocio.' }),
+    h('label', { class: `interruptor${errores['legal.acepta_condiciones'] ? ' invalido' : ''}`, 'data-campo': 'legal.acepta_condiciones' },
+      h('input', { type: 'checkbox', checked: estado.legal.acepta_condiciones, onchange: (e) => escribir('legal.acepta_condiciones', e.target.checked) }),
+      h('span', null, h('strong', null, 'Acepto el ', h('a', { href: 'contrato-encargado.html', target: '_blank', rel: 'noopener' }, 'contrato de encargado del tratamiento'), ' y he leído la ', h('a', { href: 'https://app.tap-and-book.com/privacidad', target: '_blank', rel: 'noopener' }, 'política de privacidad')),
+        h('small', null, 'Tú eres el responsable de los datos de tus clientes y Tap&Book los trata por encargo tuyo.'))),
+    mensajeError('legal.acepta_condiciones'),
+    h('p', { class: 'ayuda', id: 'resumen-envio', role: 'status', 'aria-live': 'polite' }),
+  ];
+}
+
+// --- Vista previa: un ejemplo calculado aquí mismo, sin modelo y sin coste. -------------------
+// Se aproxima a lo que piden los niveles. Las frases reales del asistente salen de src/agente/personalidad.ts.
+
+function voz() {
+  const n = estado.tono.niveles;
+  const usted = estado.tono.trato === 'usted';
+  return { c: n.cercania, en: n.energia, lo: n.longitud, em: n.emojis, ini: n.iniciativa, ch: n.chispa, t: (tu, ud) => (usted ? ud : tu) };
+}
+
+function saludoVista(v, nombre) {
+  const apertura = ['Buenos días', 'Hola, buenos días', 'Hola', 'Hola', 'Buenas'][v.c];
+  let s = v.en === 0 ? `${apertura}.` : `¡${apertura}!`;
+  if (v.en === 4) s += v.t(' ¡Qué bien que nos escribas!', ' ¡Qué bien que nos escriba!');
+  s += ['', ' 👋', '', ' 👋', ' 👋😊'][v.em];
+  if (v.lo >= 2) {
+    s += [
+      v.t(` Te atiende el asistente automático de ${nombre}.`, ` Le atiende el asistente automático de ${nombre}.`),
+      ` Soy el asistente de ${nombre}.`,
+      ` Soy el asistente de ${nombre}.`,
+      v.t(` Soy el asistente de ${nombre}, encantado de ayudarte.`, ` Soy el asistente de ${nombre}, encantado de atenderle.`),
+      ` Aquí el asistente de ${nombre}.`,
+    ][v.c];
+  }
+  return s;
+}
+
+const cualVista = (v) => (v.c === 4 ? v.t('¿Cuál te cuadra?', '¿Cuál le viene mejor?') : v.t('¿Cuál te viene mejor?', '¿Cuál le viene mejor?'));
+const serviciosConNombre = () => estado.servicios.filter((s) => s.nombre.trim());
+
+/** En «Cómo habla»: pide cita y elige hora. Dos respuestas, para que se note cada deslizador. */
+function conversacionTono(nombre) {
+  const v = voz();
+  const lista = serviciosConNombre();
+  const s = lista.find((x) => x.tipo === 'fija') ?? lista[0];
+  const otro = lista.find((x) => x !== s);
+  const servicio = s ? s.nombre.trim().toLowerCase() : 'una cita';
+
+  const hueco = v.ini < 2
+    ? ['Sí, mañana hay hueco.', 'Sí, mañana hay hueco por la mañana y por la tarde.'][v.ini]
+    : 'Mañana tengo libre a las 10:00 y a las 12:30.';
+  const detalle = v.lo >= 3 ? ` ${v.t('Calcula', 'Calcule')} unos ${Number(s?.duracion_min) || 30} minutos.` : '';
+  const pasos = v.lo === 4 ? v.t(' Cuando elijas la hora, te pido el nombre y un correo y te llega la confirmación.', ' Cuando elija la hora, le pido el nombre y un correo y le llega la confirmación.') : '';
+  const extra = v.ini === 4
+    ? (otro
+      ? v.t(` Si quieres, en la misma cita te hacemos también ${otro.nombre.trim().toLowerCase()}.`, ` Si lo desea, en la misma cita le hacemos también ${otro.nombre.trim().toLowerCase()}.`)
+      : v.t(' Si quieres, en la misma cita te miro también otro servicio.', ' Si lo desea, en la misma cita le miro también otro servicio.'))
+    : '';
+  const pregunta = [
+    v.t('¿A qué hora te vendría bien?', '¿A qué hora le vendría bien?'),
+    v.t('¿Qué prefieres?', '¿Qué prefiere?'),
+    cualVista(v),
+    v.t('¿Te reservo la de las 10:00?', '¿Le reservo la de las 10:00?'),
+    v.t('¿Te reservo la de las 10:00?', '¿Le reservo la de las 10:00?'),
+  ][v.ini];
+
+  const vale = v.c === 0 ? (v.en >= 3 ? '¡Muy bien!' : 'Muy bien.')
+    : v.c === 4 ? (v.en === 0 ? 'Hecho.' : '¡Hecho!')
+      : ['De acuerdo.', 'Perfecto.', 'Perfecto.', '¡Perfecto!', '¡Genial! ¡Perfecto!'][v.en];
+  const chispa = ['', '', ' Buena elección.', ' Buena elección: a las 10 todavía está todo tranquilo.', ' Gran elección: a las 10 aún tenemos el café recién hecho.'][v.ch];
+  const datos = [
+    v.t('¿Tu nombre y un correo?', '¿Su nombre y un correo?'),
+    v.t('Dime tu nombre y un correo para confirmarla.', 'Dígame su nombre y un correo para confirmarla.'),
+    v.t('Te guardo las 10:00. Para confirmarla necesito tu nombre y un correo.', 'Le guardo las 10:00. Para confirmarla necesito su nombre y un correo.'),
+    v.t('Te guardo las 10:00 unos minutos. Para confirmarla necesito tu nombre y un correo: ahí te llegará la confirmación.', 'Le guardo las 10:00 unos minutos. Para confirmarla necesito su nombre y un correo: ahí le llegará la confirmación.'),
+    v.t('Te guardo las 10:00 mientras terminamos. Necesito tu nombre y un correo electrónico: en cuanto los tenga, confirmo la cita y te llega un correo con los detalles y un enlace por si necesitas cambiarla o cancelarla.',
+      'Le guardo las 10:00 mientras terminamos. Necesito su nombre y un correo electrónico: en cuanto los tenga, confirmo la cita y le llega un correo con los detalles y un enlace por si necesita cambiarla o cancelarla.'),
+  ][v.lo];
+
+  return [
+    { quien: 'cliente', texto: v.t(`Hola, ¿tenéis hueco mañana para ${servicio}?`, `Buenos días, ¿tienen hueco mañana para ${servicio}?`) },
+    { quien: 'agente', texto: `${saludoVista(v, nombre)}\n${hueco}${detalle}${pasos}${extra} ${pregunta}${['', '', ' 😊', '', ' 📅'][v.em]}` },
+    { quien: 'cliente', texto: v.ini < 2 ? v.t('¿Puede ser a las 10?', '¿Podría ser a las 10?') : v.t('A las 10 me va bien', 'A las 10, por favor') },
+    { quien: 'agente', texto: `${vale}${chispa} ${datos}${['', '', '', ' 🙌', ' 🙌✨'][v.em]}` },
+  ];
+}
+
+/** En «Servicios»: cómo arranca con el servicio que más preguntas necesita. */
+function conversacionServicio(nombre) {
+  const v = voz();
+  const s = estado.servicios.find((x) => x.tipo === 'depende' && x.nombre) ?? estado.servicios.find((x) => x.nombre);
+  const servicio = (s?.nombre ?? 'una cita').toLowerCase();
+  let respuesta;
+  const p = s?.preguntas?.[0];
+  if (s?.tipo === 'depende' && p?.texto) {
+    const lista = (p.opciones ?? []).filter((o) => o.valor).map((o, i) => `${i + 1}. ${o.valor}`).join('\n');
+    respuesta = `Antes de buscar hueco, una pregunta para calcular el tiempo: ${p.texto}${lista ? `\n${lista}` : ''}`;
+  } else if (s?.tipo === 'revisar') {
+    respuesta = `Este servicio lo revisa el equipo antes de dar cita. ${p?.texto || v.t('¿Qué tienes en mente?', '¿Qué tiene en mente?')}`;
+  } else if (s?.tipo === 'visita_previa') {
+    respuesta = `Primero hacemos una visita corta de ${s.duracion_min} minutos y el servicio se agenda después. ${v.t('¿Qué día te viene bien?', '¿Qué día le viene bien?')}`;
+  } else {
+    respuesta = `Mañana tengo libre a las 10:00 y a las 12:30. ${cualVista(v)}`;
+  }
+  return [
+    { quien: 'cliente', texto: v.t(`Hola, ¿tenéis hueco para ${servicio}?`, `Buenos días, ¿tienen hueco para ${servicio}?`) },
+    { quien: 'agente', texto: `${saludoVista(v, nombre)}\n${respuesta}` },
+  ];
+}
+
+function telefonoVista(nombre, mensajes) {
+  return [
+    h('p', { class: 'vista-titulo' }, 'Así le contestaría a un cliente'),
+    h('div', { class: 'telefono' },
+      h('div', { class: 'telefono-cabeza' },
+        h('span', { class: 'telefono-cara', 'aria-hidden': 'true' }, nombre[0].toUpperCase()),
+        h('span', null, h('strong', null, nombre), h('small', null, 'en línea'))),
+      h('div', { class: 'chat' }, mensajes.map((m) => h('div', { class: `globo ${m.quien}` }, m.texto)))),
+    h('p', { class: 'vista-nota' }, 'Es un ejemplo orientativo: las respuestas reales las redacta el asistente.'),
+  ];
+}
+
+function pintarVista() {
+  const paso = PASOS[pasoActual];
+  const lateral = document.getElementById('vista');
+  lateral?.classList.toggle('visible', !!paso?.vista && !paso?.vistaEnLinea);
+  const nombre = estado.negocio.nombre.trim() || 'Tu negocio';
+  const mensajes = paso?.id === 'tono' ? conversacionTono(nombre) : conversacionServicio(nombre);
+  for (const caja of [lateral, document.getElementById('vista-linea')]) {
+    if (!caja) continue;
+    const globos = [...caja.querySelectorAll('.globo')];
+    const mismaConversacion = globos.length === mensajes.length && caja.querySelector('.telefono-cabeza strong')?.textContent === nombre;
+    if (!mismaConversacion) { caja.replaceChildren(...telefonoVista(nombre, mensajes)); continue; }
+    // Misma conversación: solo cambia el texto, y el globo que cambia se ilumina.
+    globos.forEach((g, i) => {
+      if (g.textContent === mensajes[i].texto) return;
+      g.textContent = mensajes[i].texto;
+      g.classList.remove('cambia');
+      void g.offsetWidth;
+      g.classList.add('cambia');
+    });
+  }
+}
+
+// --- Navegación --------------------------------------------------------------------------------
+
+function pintarRail() {
+  const rail = document.getElementById('rail');
+  if (!rail) return;
+  rail.replaceChildren(h('ol', null, PASOS.map((p, i) => h('li', null,
+    h('button', {
+      type: 'button',
+      disabled: i > pasoMaximo,
+      class: i < pasoActual ? 'hecho' : '',
+      'aria-current': i === pasoActual ? 'step' : undefined,
+      onclick: () => irAlPaso(i),
+    }, i < pasoActual ? svg(ICONOS.hecho, 16) : h('b', null, String(i + 1)), p.corto)))));
+}
+
+function repintarPaso() {
+  const caja = document.getElementById('paso');
+  if (!caja) return;
+  const paso = PASOS[pasoActual];
+  // Al repintar no se pierde el sitio de quien va con el teclado.
+  const foco = document.activeElement?.dataset?.foco;
+  const hijos = paso.pinta().flat().filter(Boolean);
+  caja.querySelector('[data-cuerpo]').replaceChildren(...hijos);
+  if (foco) caja.querySelector(`[data-foco="${CSS.escape(foco)}"]`)?.focus();
+}
+
+function irAlPaso(i) {
+  pasoActual = i;
+  pasoMaximo = Math.max(pasoMaximo, i);
+  errores = {};
+  guardarBorrador();
+  pintarTodo();
+  window.scrollTo({ top: 0 });
+  document.querySelector('h1')?.focus({ preventScroll: true });
+}
+
+function primerError() {
+  const ruta = Object.keys(errores)[0];
+  const el = ruta && (document.querySelector(`[data-campo="${CSS.escape(ruta)}"]`) ?? document.querySelector(`[data-error="${CSS.escape(ruta)}"]`));
+  if (!el) return;
+  el.scrollIntoView({ block: 'center', behavior: 'smooth' });
+  (el.matches('input,select,textarea') ? el : el.querySelector('input,select,textarea,button'))?.focus({ preventScroll: true });
+}
+
+function avanzar() {
+  const paso = PASOS[pasoActual];
+  errores = validarPaso(paso.id);
+  if (Object.keys(errores).length) { repintarPaso(); primerError(); return; }
+  if (pasoActual === PASOS.length - 1) { enviar(); return; }
+  irAlPaso(pasoActual + 1);
+}
+
+function pintarTodo() {
+  const paso = PASOS[pasoActual];
+  const ultimo = pasoActual === PASOS.length - 1;
+  const intro = typeof paso.intro === 'function' ? paso.intro() : paso.intro;
+  app.replaceChildren(
+    DEMO ? h('div', { class: 'marca-demo' }, 'Modo de prueba: lo que escribas no se envía a ningún sitio.') : '',
+    h('header', { class: 'cabecera' },
+      h('div', { class: 'cabecera-dentro' },
+        h('span', { class: 'marca' }, 'Tap&Book'),
+        h('span', { class: 'quien' }, nombreEnlace)),
+      h('div', { class: 'progreso', role: 'progressbar', 'aria-valuemin': 1, 'aria-valuemax': PASOS.length, 'aria-valuenow': pasoActual + 1, 'aria-label': `Paso ${pasoActual + 1} de ${PASOS.length}` },
+        h('i', { style: `width:${((pasoActual + 1) / PASOS.length) * 100}%` }))),
+    h('div', { class: 'marco' },
+      h('nav', { class: 'rail', id: 'rail', 'aria-label': 'Pasos del formulario' }),
+      h('main', { class: 'contenido' },
+        h('div', { class: 'paso', id: 'paso' },
+          h('p', { class: 'paso-de' }, `Paso ${pasoActual + 1} de ${PASOS.length}`),
+          h('h1', { tabIndex: -1, style: 'outline:0' }, paso.titulo),
+          h('p', { class: 'intro' }, intro),
+          h('div', { 'data-cuerpo': '' })),
+        h('div', { class: 'pie' },
+          h('div', { class: 'pie-dentro' },
+            pasoActual > 0 ? h('button', { type: 'button', class: 'boton fantasma', onclick: () => irAlPaso(pasoActual - 1) }, 'Atrás') : h('span'),
+            h('button', { type: 'button', class: 'boton primario', id: 'siguiente', onclick: avanzar }, ultimo ? 'Enviar para revisar' : 'Siguiente')))),
+      h('aside', { class: 'vista', id: 'vista', 'aria-label': 'Vista previa de una conversación' })));
+  repintarPaso();
+  pintarRail();
+  pintarVista();
+  if (DEMO) escribirCargaDemo();
+}
+
+function pantalla(titulo, ...hijos) {
+  app.replaceChildren(
+    h('header', { class: 'cabecera' }, h('div', { class: 'cabecera-dentro' }, h('span', { class: 'marca' }, 'Tap&Book'))),
+    h('main', { class: 'pantalla' }, h('h1', null, titulo), ...hijos));
+}
+
+/** La página de conectar WhatsApp usa el mismo enlace privado. En la demo no lleva a ningún sitio. */
+const enlaceConectar = () => (DEMO ? '#' : `conectar-whatsapp.html#t=${TOKEN}`);
+
+function pantallaEnviado() {
+  pantalla('Recibido, gracias',
+    h('p', null, 'Tu asistente todavía no contesta a nadie. Estos son los siguientes pasos:'),
+    h('ol', null,
+      h('li', null, h('b', null, '1'), h('span', null, 'Conecta ahora tu WhatsApp con tu cuenta de Facebook o Meta. Son unos 5 minutos, y puedes hacerlo más tarde con este mismo enlace.')),
+      h('li', null, h('b', null, '2'), h('span', null, 'Revisamos lo que nos has enviado y te escribimos si hay algo que aclarar. Hasta entonces puedes volver a este enlace y corregir lo que sea.')),
+      h('li', null, h('b', null, '3'), h('span', null, 'Activamos el asistente y te avisamos.'))),
+    h('p', null, h('a', { class: 'boton primario', href: enlaceConectar() }, 'Conectar mi WhatsApp')));
+}
+
+// --- Envío -------------------------------------------------------------------------------------
+
+async function llamar(cuerpo) {
+  const r = await fetch(`${SUPABASE_URL}/functions/v1/agent_onboarding`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(cuerpo),
+  });
+  return { status: r.status, datos: await r.json() };
+}
+
+async function enviar() {
+  const boton = document.getElementById('siguiente');
+  const nota = document.getElementById('resumen-envio');
+  const decir = (t) => { if (nota) { nota.textContent = t; nota.style.color = 'var(--error)'; } };
+  if (DEMO) { borrarBorrador(); pantallaEnviado(); return; }
+  boton.disabled = true;
+  boton.textContent = 'Enviando…';
+  try {
+    const { status, datos } = await llamar({ accion: 'enviar', token: TOKEN, datos: cuerpoEnvio() });
+    if (status === 200) { borrarBorrador(); pantallaEnviado(); return; }
+    if (status === 422 && datos.errores?.length) {
+      errores = Object.fromEntries(datos.errores.map((e) => [e.campo, e.mensaje]));
+      const seccion = { negocio: 'negocio', otros: 'negocio', whatsapp: 'whatsapp', agenda_actual: 'equipo', equipo: 'equipo', horario: 'equipo', servicios: 'servicios', reglas: 'reglas', derivacion: 'derivacion', tono: 'tono' };
+      const destino = PASOS.findIndex((p) => p.id === (seccion[datos.errores[0].campo.split('.')[0]] ?? 'legal'));
+      const conservar = errores;
+      pasoActual = destino < 0 ? PASOS.length - 1 : destino;
+      pintarTodo();
+      errores = conservar;
+      repintarPaso();
+      // Lo que no tenga un sitio donde mostrarse se enseña arriba: un error nunca se queda callado.
+      const sinSitio = Object.entries(errores).filter(([k]) => !document.querySelector(`[data-error="${CSS.escape(k)}"]`)).map(([, m]) => m);
+      if (sinSitio.length) document.querySelector('[data-cuerpo]').prepend(aviso(...sinSitio));
+      primerError();
+      return;
+    }
+    decir(datos.error ?? 'No hemos podido enviarlo. Vuelve a intentarlo.');
+  } catch {
+    decir('No hemos podido enviarlo. Tus respuestas siguen guardadas en este dispositivo: vuelve a intentarlo cuando tengas conexión.');
+  }
+  boton.disabled = false;
+  boton.textContent = 'Enviar para revisar';
+}
+
+// --- «Cómo habla tu asistente» (#p=<token>) -----------------------------------------------------
+
+let tonoGuardado = '';
+/** sin_cambios | cambios | guardando | guardado | error */
+let estadoGuardar = 'sin_cambios';
+let errorGuardar = '';
+const tonoActual = () => JSON.stringify({ trato: estado.tono.trato, niveles: estado.tono.niveles, idioma: estado.tono.idioma });
+
+function pintarGuardar() {
+  const boton = document.getElementById('guardar');
+  const nota = document.getElementById('nota-guardar');
+  if (!boton || !nota) return;
+  const e = estadoGuardar;
+  boton.disabled = e === 'sin_cambios' || e === 'guardando' || e === 'guardado';
+  boton.classList.toggle('guardado', e === 'guardado');
+  boton.replaceChildren(...(e === 'guardado' ? [svg(ICONOS.hecho, 18), 'Guardado'] : [e === 'guardando' ? 'Guardando…' : 'Guardar cambios']));
+  nota.dataset.tipo = e;
+  nota.textContent = e === 'guardado' ? 'Tu asistente hablará así en unos minutos.' : e === 'error' ? errorGuardar : '';
+}
+
+function marcarCambio() {
+  if (estadoGuardar === 'guardando') return;
+  const igual = tonoActual() === tonoGuardado;
+  estadoGuardar = igual ? (estadoGuardar === 'guardado' ? 'guardado' : 'sin_cambios') : 'cambios';
+  pintarGuardar();
+}
+
+async function guardarPersonalidad() {
+  if (estadoGuardar !== 'cambios' && estadoGuardar !== 'error') return;
+  const enviado = tonoActual();
+  const fallo = (texto) => { estadoGuardar = 'error'; errorGuardar = texto; pintarGuardar(); };
+  estadoGuardar = 'guardando';
+  pintarGuardar();
+  try {
+    if (DEMO) {
+      await new Promise((r) => setTimeout(r, 500));
+    } else {
+      const { status, datos } = await llamar({ accion: 'personalidad_guardar', token: TOKEN_PERSONALIDAD, tono: JSON.parse(enviado) });
+      if (status === 404) {
+        tonoGuardado = tonoActual();
+        pantalla('Este enlace ya no funciona', h('p', null, 'Puede que hayamos creado uno nuevo. Pídenos el enlace actual.'));
+        return;
+      }
+      if (status !== 200) { fallo(datos.error ?? 'No se ha podido guardar. Vuelve a intentarlo.'); return; }
+    }
+    tonoGuardado = enviado;
+    estadoGuardar = 'guardado';
+    marcarCambio();
+  } catch {
+    fallo('No se ha podido guardar. Revisa la conexión y vuelve a intentarlo.');
+  }
+}
+
+function pintarPersonalidad() {
+  pasoActual = PASOS.findIndex((p) => p.id === 'tono');
+  app.replaceChildren(
+    DEMO ? h('div', { class: 'marca-demo' }, 'Modo de prueba: lo que guardes no se envía a ningún sitio.') : '',
+    h('header', { class: 'cabecera' },
+      h('div', { class: 'cabecera-dentro' },
+        h('span', { class: 'marca' }, 'Tap&Book'),
+        h('span', { class: 'quien' }, nombreEnlace))),
+    h('div', { class: 'marco solo-tono' },
+      h('main', { class: 'contenido' },
+        h('div', { class: 'paso', id: 'paso' },
+          h('h1', { tabIndex: -1, style: 'outline:0' }, 'Cómo habla tu asistente'),
+          h('p', { class: 'intro' }, 'Elige el estilo que más se parezca a tu negocio y afínalo mirando el ejemplo. Lo que guardes se aplica en unos minutos, sin esperar a que lo revisemos. Si te preguntan, siempre dirá que es un asistente automático.'),
+          h('div', { 'data-cuerpo': '' })),
+        h('div', { class: 'pie pie-solo' },
+          h('div', { class: 'pie-dentro' },
+            h('button', { type: 'button', class: 'boton primario', id: 'guardar', onclick: guardarPersonalidad }, 'Guardar cambios'),
+            h('p', { class: 'nota-guardar', id: 'nota-guardar', role: 'status' })))),
+      h('aside', { class: 'vista', id: 'vista', 'aria-label': 'Vista previa de una conversación' })));
+  repintarPaso();
+  pintarVista();
+  pintarGuardar();
+}
+
+async function arrancarPersonalidad() {
+  if (DEMO) {
+    nombreEnlace = estado.negocio.nombre = 'Empire Barber';
+  } else {
+    if (!/^[0-9a-f]{64}$/.test(TOKEN_PERSONALIDAD)) {
+      pantalla('Este enlace no funciona', h('p', null, 'Parece que le falta algo. Ábrelo desde el mensaje que te enviamos o pídenos otro.'));
+      return;
+    }
+    try {
+      const { status, datos } = await llamar({ accion: 'personalidad_leer', token: TOKEN_PERSONALIDAD });
+      if (status === 404) { pantalla('Este enlace no funciona', h('p', null, 'Puede que hayamos creado uno nuevo. Pídenos el enlace actual.')); return; }
+      if (status === 409) { pantalla('Todavía no está activo', h('p', null, datos.error)); return; }
+      if (status !== 200) throw new Error('carga');
+      nombreEnlace = estado.negocio.nombre = datos.nombre ?? '';
+      estado.tono = datos.tono ?? {};
+    } catch {
+      pantalla('No hemos podido cargarlo',
+        h('p', null, 'Revisa tu conexión y vuelve a intentarlo.'),
+        h('button', { type: 'button', class: 'boton primario', onclick: () => location.reload() }, 'Reintentar'));
+      return;
+    }
+  }
+  limpiarTono();
+  tonoGuardado = tonoActual();
+  pintarPersonalidad();
+  if (!DEMO) {
+    window.addEventListener('beforeunload', (e) => {
+      if (['cambios', 'guardando', 'error'].includes(estadoGuardar)) e.preventDefault();
+    });
+  }
+}
+
+// --- Arranque ----------------------------------------------------------------------------------
+
+function demo() {
+  nombreEnlace = 'Empire Barber';
+  estado.derivacion.correo_aviso = 'hola@empirebarber.example';
+  if (parametros.has('demo')) {
+    aplicarTapBook({
+      soloTapbook: true,
+      negocio: { nombre: 'Empire Barber', tipo: 'Barbería', direccion: 'Calle de la Paz 12, Valencia' },
+      equipo: ['Dani', 'Marco'],
+      servicios: [
+        { service_id: '00000000-0000-4000-8000-000000000001', nombre: 'Corte', descripcion: 'Corte con lavado.', duracion_min: 30, precio: 15, modo: 'directa', margen_min: 0, preguntas: [] },
+        { service_id: '00000000-0000-4000-8000-000000000002', nombre: 'Tinte de barba', descripcion: '', duracion_min: 40, precio: 25, modo: 'estimada', margen_min: 0, preguntas: [{ id: 'p_1', texto: '¿Es la primera vez que te la tiñes?', obligatoria: true, opciones: [{ valor: 'Sí', minutos: 15 }, { valor: 'No', minutos: 0 }] }] },
+        { service_id: '00000000-0000-4000-8000-000000000003', nombre: 'Diseño en el pelo', descripcion: '', duracion_min: 60, precio: 30, modo: 'solicitud', margen_min: 0, preguntas: [] },
+      ],
+    });
+  } else {
+    estado.negocio.nombre = '';
+    estado.servicios = [servicioNuevo()];
+  }
+  if (parametros.has('completo')) {
+    mezclar(estado, {
+      whatsapp: { numero: '+34 600 111 222', uso: 'solo_negocio' },
+      empresa: { razon_social: 'Empire Barber SL', nif: 'B12345678', direccion_fiscal: 'Calle de la Paz 12, Valencia', correo: 'hola@empirebarber.example' },
+      legal: { acepta_condiciones: true, firmante: 'Ana Pérez' },
+      negocio: { nombre: 'Empire Barber', tipo: 'Barbería', direccion: 'Calle de la Paz 12, Valencia' },
+    });
+    if (!enTapBook) {
+      estado.agenda_actual = { usa: 'otra', otra_app: 'Booksy' };
+      estado.equipo = [{ nombre: 'Dani' }];
+      estado.servicios[0].nombre = 'Corte';
+    }
+  }
+  limpiarTono();
+  pasoActual = pasoMaximo = Math.min(Number(parametros.get('paso') ?? 0), PASOS.length - 1);
+  pasoMaximo = PASOS.length - 1;
+  pintarTodo();
+}
+
+/** Solo en modo de prueba: deja lo que se enviaría a la vista, para comprobarlo contra el servidor. */
+function escribirCargaDemo() {
+  document.getElementById('carga-demo')?.remove();
+  document.body.append(h('pre', { id: 'carga-demo' }, JSON.stringify(cuerpoEnvio())));
+}
+
+async function arrancar() {
+  if (SOLO_PERSONALIDAD) { arrancarPersonalidad(); return; }
+  if (DEMO) { demo(); return; }
+  if (!/^[0-9a-f]{64}$/.test(TOKEN)) {
+    pantalla('Este enlace no funciona', h('p', null, 'Parece que le falta algo. Ábrelo desde el mensaje que te enviamos o pídenos otro.'));
+    return;
+  }
+  try {
+    const { status, datos } = await llamar({ accion: 'leer', token: TOKEN });
+    if (status === 404) { pantalla('Este enlace no funciona', h('p', null, datos.error ?? 'Pídenos otro enlace.')); return; }
+    if (status !== 200) throw new Error('carga');
+    if (datos.estado === 'approved') {
+      pantalla('Ya lo hemos revisado',
+        h('p', null, 'Tu formulario ya está revisado. Si quieres cambiar algo, escríbenos y te lo abrimos otra vez.'),
+        datos.conectado
+          ? h('p', null, 'Tu WhatsApp ya está conectado.')
+          : h('p', null, h('a', { class: 'boton primario', href: enlaceConectar() }, 'Conectar mi WhatsApp')));
+      return;
+    }
+    nombreEnlace = datos.nombre ?? '';
+    if (datos.tapbook) aplicarTapBook(datos.tapbook);
+    else estado.servicios = [servicioNuevo()];
+    if (datos.datos) mezclar(estado, datos.datos);
+    recuperarBorrador();
+    ajustarServiciosTapbook();
+    limpiarTono();
+    pasoActual = Math.min(pasoMaximo, PASOS.length - 1);
+    pintarTodo();
+  } catch {
+    pantalla('No hemos podido cargar el formulario',
+      h('p', null, 'Revisa tu conexión y vuelve a intentarlo.'),
+      h('button', { type: 'button', class: 'boton primario', onclick: () => location.reload() }, 'Reintentar'));
+  }
+}
+
+arrancar();
+</script>
+</body>
+</html>

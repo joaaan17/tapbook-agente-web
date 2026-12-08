@@ -1,0 +1,231 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Privacidad del asistente de WhatsApp · Tap&amp;Book</title>
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#892734">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src https://*.supabase.co; base-uri 'none'; form-action 'none'">
+<!--
+  Aviso de privacidad de cada negocio que usa el asistente: agente.tap-and-book.com/<slug>/privacidad (vercel.json).
+  Es el enlace del primer mensaje del asistente. El responsable es el negocio; Tap&Book es su encargado.
+
+  PENDIENTE DEL ASESOR antes del primer cliente real. Sale de entrega/privacidad-asistente-textos.md (sección 2),
+  adaptado a quien escribe por WhatsApp. Si cambia algo de fondo, cambia también la fecha de ACTUALIZADO.
+
+  Sin enlace privado: solo pide al servidor el nombre del negocio, su razón social y su correo de contacto, del alta
+  aprobada. Para probarla aquí: privacidad-negocio.html#demo, o privacidad-negocio.html#n=<slug> con Supabase.
+-->
+<style>
+  @font-face { font-family: "Plus Jakarta Sans"; font-weight: 600; font-display: swap; src: url(/fuentes/PlusJakartaSans_600SemiBold.ttf) format("truetype"); }
+  @font-face { font-family: "Plus Jakarta Sans"; font-weight: 700; font-display: swap; src: url(/fuentes/PlusJakartaSans_700Bold.ttf) format("truetype"); }
+  @font-face { font-family: "DM Sans"; font-weight: 400; font-display: swap; src: url(/fuentes/DMSans_400Regular.ttf) format("truetype"); }
+  @font-face { font-family: "DM Sans"; font-weight: 500; font-display: swap; src: url(/fuentes/DMSans_500Medium.ttf) format("truetype"); }
+  @font-face { font-family: "DM Sans"; font-weight: 600; font-display: swap; src: url(/fuentes/DMSans_600SemiBold.ttf) format("truetype"); }
+  :root {
+    color-scheme: light;
+    --burdeos: #892734; --burdeos-hondo: #6d1e29; --acento: #d498a2; --rosa: #f8f1f2; --rosa-linea: #ecd9dc;
+    --fondo: #fafaf9; --linea: #e7e5e4; --texto: #1c1917; --cuerpo: #44403c; --suave: #6f6862;
+    --titulos: "Plus Jakarta Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+    --base: "DM Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  }
+  *, *::before, *::after { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body { margin: 0; background: var(--fondo); color: var(--cuerpo); font: 400 16px/1.6 var(--base); }
+  ::selection { background: var(--acento); color: var(--texto); }
+  a { color: var(--burdeos); text-underline-offset: 3px; overflow-wrap: anywhere; }
+  :focus-visible { outline: 2px solid var(--burdeos); outline-offset: 2px; }
+  [hidden] { display: none !important; }
+
+  .cabecera { background: var(--burdeos); color: #fff; }
+  .cabecera-dentro { max-width: 720px; margin: 0 auto; padding: 14px 20px; display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+  .marca { font: 700 1.125rem/1.2 var(--titulos); letter-spacing: -.01em; }
+  .quien { font-size: .875rem; color: #f6e6e9; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+  main { max-width: 720px; margin: 0 auto; padding: 32px 20px 72px; }
+  .antetitulo { margin: 0 0 6px; color: var(--burdeos); font: 600 .8125rem/1.3 var(--titulos); letter-spacing: .04em; text-transform: uppercase; }
+  h1 { margin: 0 0 12px; color: var(--texto); font: 700 clamp(1.5rem, 5.5vw, 2.125rem)/1.18 var(--titulos); letter-spacing: -.02em; text-wrap: balance; }
+  .entrada { margin: 0 0 28px; font-size: 1.0625rem; max-width: 62ch; }
+  h2 { margin: 40px 0 10px; color: var(--texto); font: 600 1.1875rem/1.3 var(--titulos); letter-spacing: -.01em; text-wrap: balance; }
+  h3 { margin: 20px 0 4px; color: var(--texto); font: 600 1rem/1.4 var(--base); }
+  p { margin: 0 0 12px; max-width: 66ch; }
+  ul { margin: 0 0 12px; padding-left: 22px; max-width: 64ch; }
+  li { margin: 0 0 6px; }
+  li::marker { color: var(--burdeos); }
+  strong { color: var(--texto); font-weight: 600; }
+
+  .resumen { margin: 0 0 8px; padding: 20px 20px 10px; border-radius: 16px; background: var(--rosa); border: 1px solid var(--rosa-linea); }
+  .resumen h2 { margin: 0 0 10px; font-size: 1.0625rem; }
+  .resumen ul { padding-left: 20px; }
+  .responsable { margin: 0 0 12px; padding: 16px 18px; border-radius: 12px; background: #fff; border: 1px solid var(--linea); }
+  .responsable p { margin: 0; }
+  .responsable p + p { margin-top: 4px; }
+  .pie { margin-top: 48px; padding-top: 20px; border-top: 1px solid var(--linea); font-size: .9375rem; color: var(--suave); }
+  .pie p { margin: 0 0 6px; }
+
+  .cargando { width: 28px; height: 28px; margin: 80px auto; border: 3px solid var(--rosa-linea); border-top-color: var(--burdeos); border-radius: 50%; animation: gira .8s linear infinite; }
+  @keyframes gira { to { transform: rotate(360deg); } }
+  .boton { display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 0 20px; border: 0; border-radius: 12px; background: var(--burdeos); color: #fff; font: 600 1rem/1 var(--base); cursor: pointer; }
+  .boton:hover { background: var(--burdeos-hondo); }
+  .marca-demo { padding: 8px 16px; background: #fff7d6; color: #5c4400; font-size: .875rem; text-align: center; }
+  @media (prefers-reduced-motion: reduce) { .cargando { animation-duration: 2.4s; } }
+</style>
+</head>
+<body>
+<div id="demo" class="marca-demo" hidden>Modo de prueba: datos de un negocio inventado.</div>
+<header class="cabecera">
+  <div class="cabecera-dentro"><span class="marca">Tap&amp;Book</span><span class="quien" data-dato="nombre"></span></div>
+</header>
+<main id="app"><div class="cargando" role="status" aria-label="Cargando"></div></main>
+
+<template id="aviso">
+  <p class="antetitulo">Aviso de privacidad</p>
+  <h1>El asistente de WhatsApp de <span data-dato="nombre"></span></h1>
+  <p class="entrada">Si escribes al WhatsApp de <span data-dato="nombre"></span>, te atiende un asistente automático que funciona con inteligencia artificial. Aquí tienes qué datos usa, para qué y cómo ejercer tus derechos.</p>
+
+  <section class="resumen" aria-labelledby="t-resumen">
+    <h2 id="t-resumen">En resumen</h2>
+    <ul>
+      <li>El responsable de tus datos es <span data-dato="nombre"></span>. Tap&amp;Book le presta el asistente.</li>
+      <li>Se usan solo para atender la conversación y gestionar tu cita.</li>
+      <li>Puedes pedir hablar con una persona en cualquier momento. Si escribes <strong>BAJA</strong>, el asistente deja de escribirte.</li>
+      <li>No envíes por este chat datos de salud ni de pago: no hacen falta.</li>
+    </ul>
+  </section>
+
+  <h2>Quién es el responsable</h2>
+  <div class="responsable">
+    <p><strong data-dato="razon_social"></strong> (<span data-dato="nombre"></span>)</p>
+    <p>Contacto: <a data-correo></a></p>
+  </div>
+  <p>Tap&amp;Book presta el asistente y trata tus datos por cuenta de <span data-dato="nombre"></span>, como encargado del tratamiento (artículo 28 del RGPD), solo para atender la conversación y gestionar tu cita.</p>
+
+  <h2>Qué datos se usan</h2>
+  <ul>
+    <li>tu número de teléfono;</li>
+    <li>el contenido de tus mensajes;</li>
+    <li>si pides cita, tu nombre y apellidos, tu correo electrónico y la cita que pidas.</li>
+  </ul>
+
+  <h2>Para qué y con qué base legal</h2>
+  <p>Para gestionar la cita que pides: son medidas precontractuales y la ejecución del contrato (artículo 6.1.b del RGPD).</p>
+  <p>Se guardan además unos datos mínimos para que el servicio sea seguro, para no contestar dos veces al mismo mensaje y para respetar tu baja. Su base legal es el interés legítimo (artículo 6.1.f del RGPD).</p>
+
+  <h2>Cómo funciona el asistente</h2>
+  <p>Informa de servicios, precios y horarios, busca hueco y crea la cita en la agenda de <span data-dato="nombre"></span> en Tap&amp;Book. Se presenta como asistente automático en su primer mensaje.</p>
+  <p>No toma decisiones con efectos jurídicos sobre ti ni elabora perfiles. Si pides hablar con una persona, pasa la conversación al negocio y deja de contestar en ese chat durante 24 horas. Si escribes BAJA, deja de escribirte; si escribes ALTA, vuelve a atenderte.</p>
+  <p>Si un servicio pide una señal, recibes un enlace y el pago se hace en la página de Stripe, no en el chat.</p>
+  <p>Los registros técnicos del asistente no guardan el texto de los mensajes ni números de teléfono.</p>
+
+  <h2>Quién más recibe tus datos</h2>
+  <h3>Meta (WhatsApp)</h3>
+  <p>Meta Platforms Ireland Limited transporta los mensajes entre tú y el WhatsApp de <span data-dato="nombre"></span>. Recibe tu número, tu nombre de perfil y los mensajes en los dos sentidos. Trabaja para el negocio, conserva los mensajes un máximo de 30 días y los trata por defecto en Estados Unidos, con las garantías que exige el RGPD. Para la propia aplicación de WhatsApp, Meta es responsable según su política de privacidad.</p>
+  <h3>Anthropic</h3>
+  <p>Anthropic Ireland, Limited proporciona el modelo de inteligencia artificial que redacta las respuestas. Recibe la conversación, la información del negocio necesaria para contestar y los datos de la cita que des en el chat, pero no tu número de teléfono. No puede usarlos para entrenar sus modelos. Los trata fuera del Espacio Económico Europeo, principalmente en Estados Unidos, con las cláusulas contractuales tipo de la Comisión Europea, y los borra en un máximo de 30 días, salvo que deba conservarlos más por ley o para investigar un uso indebido.</p>
+  <h3>Supabase y Resend</h3>
+  <p>Supabase guarda los datos del asistente. Resend envía al negocio avisos por correo cuando el asistente le pasa una conversación o una petición de cita, con tu nombre, tu teléfono y lo necesario para atenderte.</p>
+
+  <h2>Cuánto tiempo se guardan</h2>
+  <ul>
+    <li><strong>El texto de cada mensaje</strong> se borra de la bandeja de entrada del asistente en cuanto lo atiende.</li>
+    <li><strong>El historial de la conversación</strong> que necesita para seguirla se borra a las 48 horas del último mensaje.</li>
+    <li><strong>Los datos de las citas pedidas por el chat</strong> se borran 7 días después de la cita. La cita queda en la agenda del negocio, como cualquier otra reserva.</li>
+    <li><strong>Las peticiones de cita y los avisos al negocio</strong> se borran a los 90 días.</li>
+    <li><strong>Tu número, tu nombre, tu correo y tu baja</strong> se guardan mientras el negocio use el asistente, para no pedírtelos en cada cita y para respetar tu baja. Se borran antes si pides su supresión.</li>
+  </ul>
+
+  <h2>Tus derechos</h2>
+  <p>Puedes pedir el acceso a tus datos, su rectificación o supresión, oponerte a su tratamiento, limitarlo o pedir su portabilidad:</p>
+  <ul>
+    <li>escribiendo a <span data-dato="nombre"></span> por ese mismo chat o a <a data-correo></a>;</li>
+    <li>o escribiendo a Tap&amp;Book a <a href="mailto:hello@giga109.es">hello@giga109.es</a>, con tu número de teléfono y el nombre del negocio. Se lo comunicamos al negocio y lo atendemos por su cuenta.</li>
+  </ul>
+  <p>Podemos pedirte que lo confirmes desde ese número. En un máximo de un mes borramos del asistente tu contacto, tus conversaciones y los datos de tus citas. Las citas ya hechas siguen en la agenda del negocio, que decide si debe conservarlas por sus obligaciones legales; puedes pedirle que las borre.</p>
+  <p>Si crees que tus datos no se han tratado bien, puedes reclamar ante la Agencia Española de Protección de Datos, en <a href="https://www.aepd.es" rel="noopener">aepd.es</a>.</p>
+
+  <div class="pie">
+    <p>Más detalle sobre los proveedores en la <a href="https://app.tap-and-book.com/privacidad" rel="noopener">política de privacidad de Tap&amp;Book</a>.</p>
+    <p>Actualizado el <span data-actualizado></span>.</p>
+  </div>
+</template>
+
+<script>
+'use strict';
+// Rellenar antes de publicar, como en alta-agente.html. No es secreto.
+const SUPABASE_URL = 'https://zuipioshwioavagaqron.supabase.co';
+const ACTUALIZADO = '8 de diciembre de 2026';
+const POLITICA_GENERAL = 'https://app.tap-and-book.com/privacidad';
+
+const app = document.getElementById('app');
+const parametros = new URLSearchParams(location.hash.slice(1));
+const DEMO = parametros.has('demo');
+const enRuta = location.pathname.match(/^\/([a-z0-9][a-z0-9-]{0,99})\/privacidad\/?$/);
+const SLUG = enRuta?.[1] ?? parametros.get('n') ?? '';
+
+function h(etiqueta, atributos, ...hijos) {
+  const el = document.createElement(etiqueta);
+  for (const [k, v] of Object.entries(atributos ?? {})) {
+    if (k.startsWith('on')) el.addEventListener(k.slice(2), v);
+    else if (k === 'class') el.className = v;
+    else el.setAttribute(k, v);
+  }
+  el.append(...hijos);
+  return el;
+}
+
+/** Sin los datos del negocio no hay aviso, pero la política general de Tap&Book también cubre el asistente. */
+function sinAviso(titulo, texto, reintentar) {
+  app.replaceChildren(
+    h('p', { class: 'antetitulo' }, 'Aviso de privacidad'),
+    h('h1', null, titulo),
+    h('p', { class: 'entrada' }, texto, ' La ', h('a', { href: POLITICA_GENERAL, rel: 'noopener' }, 'política de privacidad de Tap&Book'), ' también explica cómo funciona el asistente de WhatsApp.'),
+    reintentar ? h('button', { type: 'button', class: 'boton', onclick: () => location.reload() }, 'Reintentar') : '',
+  );
+}
+
+function pintar(datos) {
+  const aviso = document.getElementById('aviso').content.cloneNode(true);
+  // Siempre como texto: nada de lo que llega se interpreta como HTML.
+  for (const el of [...aviso.querySelectorAll('[data-dato]'), ...document.querySelectorAll('header [data-dato]')]) {
+    el.textContent = datos[el.dataset.dato] ?? '';
+  }
+  const correoValido = /^[^\s@<>"]+@[^\s@<>"]+\.[^\s@<>"]+$/.test(datos.correo);
+  for (const a of aviso.querySelectorAll('[data-correo]')) {
+    a.textContent = datos.correo;
+    if (correoValido) a.href = `mailto:${datos.correo}`;
+  }
+  aviso.querySelector('[data-actualizado]').textContent = ACTUALIZADO;
+  document.title = `Privacidad del asistente de ${datos.nombre} · Tap&Book`;
+  app.replaceChildren(aviso);
+}
+
+async function arrancar() {
+  if (DEMO) {
+    document.getElementById('demo').hidden = false;
+    pintar({ nombre: 'Empire Barber', razon_social: 'Empire Barber SL', correo: 'hola@empirebarber.example' });
+    return;
+  }
+  if (!/^[a-z0-9][a-z0-9-]{0,99}$/.test(SLUG)) {
+    sinAviso('No encontramos este aviso', 'Parece que al enlace le falta algo.');
+    return;
+  }
+  try {
+    const r = await fetch(`${SUPABASE_URL}/functions/v1/agent_onboarding`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ accion: 'privacidad', slug: SLUG }),
+    });
+    if (r.status === 404) { sinAviso('No encontramos este aviso', 'Puede que el negocio ya no use el asistente o que el enlace esté incompleto.'); return; }
+    if (!r.ok) throw new Error('carga');
+    pintar(await r.json());
+  } catch {
+    sinAviso('No hemos podido cargar el aviso', 'Revisa tu conexión y vuelve a intentarlo.', true);
+  }
+}
+
+arrancar();
+</script>
+</body>
+</html>

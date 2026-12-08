@@ -1,0 +1,223 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Conecta tu WhatsApp · Tap&amp;Book</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#892734">
+<!-- Sin política de contenido estricta, a diferencia del formulario: el registro de Meta carga recursos de varios
+     dominios suyos y no se puede probar aquí. Nada de lo que llega se pinta como HTML: todo va como texto. -->
+<style>
+  @font-face { font-family: "Plus Jakarta Sans"; font-weight: 700; font-display: swap; src: url(fuentes/PlusJakartaSans_700Bold.ttf) format("truetype"); }
+  @font-face { font-family: "DM Sans"; font-weight: 400; font-display: swap; src: url(fuentes/DMSans_400Regular.ttf) format("truetype"); }
+  @font-face { font-family: "DM Sans"; font-weight: 600; font-display: swap; src: url(fuentes/DMSans_600SemiBold.ttf) format("truetype"); }
+
+  :root {
+    color-scheme: light;
+    --burdeos: #892734; --burdeos-hondo: #6d1e29; --rosa: #f8f1f2;
+    --fondo: #fafaf9; --linea: #e7e5e4; --texto: #1c1917; --cuerpo: #44403c; --suave: #6f6862; --error: #a4161a; --ok: #1a7f4b;
+    --titulos: "Plus Jakarta Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+    --base: "DM Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  }
+  *, *::before, *::after { box-sizing: border-box; }
+  body { margin: 0; background: var(--fondo); color: var(--cuerpo); font: 400 16px/1.5 var(--base); }
+  :focus-visible { outline: 2px solid var(--burdeos); outline-offset: 2px; }
+  [hidden] { display: none !important; }
+  a { color: var(--burdeos); text-underline-offset: 3px; }
+
+  .cabecera { background: var(--burdeos); color: #fff; }
+  .cabecera div { max-width: 560px; margin: 0 auto; padding: 14px 16px; font: 700 1.125rem/1.2 var(--titulos); letter-spacing: -.01em; }
+
+  main { max-width: 560px; margin: 40px auto 64px; padding: 0 16px; }
+  .paso-de { margin: 0 0 4px; font-size: .875rem; font-weight: 600; color: var(--suave); }
+  h1 { margin: 0 0 12px; color: var(--texto); font: 700 clamp(1.5rem, 5.5vw, 2rem)/1.2 var(--titulos); letter-spacing: -.02em; text-wrap: balance; }
+  .intro { margin: 0 0 24px; }
+
+  ol { margin: 0 0 24px; padding: 0; list-style: none; counter-reset: paso; }
+  li { display: grid; grid-template-columns: 28px 1fr; gap: 12px; padding: 14px 0; border-top: 1px solid var(--linea); counter-increment: paso; }
+  li::before { content: counter(paso); width: 28px; height: 28px; display: grid; place-items: center; border-radius: 50%; background: var(--rosa); color: var(--burdeos); font: 700 .875rem/1 var(--titulos); }
+  li b { color: var(--texto); font-weight: 600; }
+
+  .aviso { margin: 0 0 24px; padding: 12px 14px; border-radius: 10px; background: var(--rosa); color: var(--texto); font-size: .9375rem; }
+
+  button { width: 100%; min-height: 52px; padding: 0 20px; border: 0; border-radius: 12px; background: var(--burdeos); color: #fff; font: 600 1rem/1 var(--base); cursor: pointer; transition: background-color .2s; }
+  button:hover { background: var(--burdeos-hondo); }
+  button:disabled { background: #b98c93; cursor: default; }
+
+  #estado { min-height: 1.5em; margin: 16px 0 0; color: var(--texto); }
+  #estado.error { color: var(--error); }
+  .hecho h1::before { content: "✓"; display: inline-grid; place-items: center; width: 1.3em; height: 1.3em; margin-right: .4em; border-radius: 50%; background: var(--ok); color: #fff; font-size: .8em; vertical-align: .1em; }
+</style>
+</head>
+<body>
+<header class="cabecera"><div>Tap&amp;Book</div></header>
+<main id="principal">
+  <p class="paso-de">Último paso</p>
+  <h1>Conecta tu WhatsApp</h1>
+  <p class="intro">Así tu asistente podrá contestar a tus clientes desde tu propio número. Tardas unos 5 minutos y necesitas tu cuenta de Facebook o de Meta Business.</p>
+  <ol>
+    <li><span><b>Ten a mano el móvil del negocio</b> con la app WhatsApp Business actualizada, y déjala abierta mientras conectas.</span></li>
+    <li><span>Cuando Meta te lo pregunte, <b>conecta tu app de WhatsApp Business</b>. Seguirás usándola como siempre: tus mensajes te siguen llegando y puedes contestar tú cuando quieras.</span></li>
+    <li><span>Si WhatsApp te pregunta si quieres compartir tu historial de chats, <b>elige no compartirlo</b>. El asistente no lo necesita: solo contesta los mensajes nuevos.</span></li>
+  </ol>
+  <p class="aviso">Tu asistente no contestará a nadie hasta que revisemos tu formulario y lo activemos. Te avisaremos.</p>
+  <button id="conectar" type="button" disabled>Conectar con WhatsApp</button>
+  <p id="estado" role="status" aria-live="polite">Cargando…</p>
+</main>
+
+<script>
+'use strict';
+// Rellenar antes de publicar (ver docs/PASOS-META.md). Ninguno es secreto: lo que protege es el enlace privado.
+const APP_ID = '1675636137467837';
+const CONFIG_ID = '29833463896251195';
+const SUPABASE_URL = 'https://zuipioshwioavagaqron.supabase.co';
+const VERSION_GRAPH = 'v27.0';
+
+// El mismo enlace privado del formulario de alta: conectar-whatsapp.html#t=<TOKEN>
+const TOKEN = new URLSearchParams(location.hash.slice(1)).get('t') ?? '';
+
+const principal = document.getElementById('principal');
+const boton = document.getElementById('conectar');
+const estado = document.getElementById('estado');
+const decir = (texto, esError = false) => {
+  estado.textContent = texto;
+  estado.className = esError ? 'error' : '';
+};
+
+function pantalla(titulo, parrafos, hecho = false) {
+  const h1 = document.createElement('h1');
+  h1.textContent = titulo;
+  principal.replaceChildren(h1, ...parrafos.map((t) => Object.assign(document.createElement('p'), { textContent: t })));
+  principal.classList.toggle('hecho', hecho);
+}
+
+async function llamar(funcion, cuerpo) {
+  const r = await fetch(`${SUPABASE_URL}/functions/v1/${funcion}`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(cuerpo),
+  });
+  return { status: r.status, datos: await r.json().catch(() => ({})) };
+}
+
+// Lo que cuenta la ventana de Meta son pistas: el servidor lo comprueba todo con Meta.
+let codigo = null;
+let pistas = {};
+let enCurso = false;
+let espera = null;
+
+const reintentar = (texto) => {
+  decir(texto, true);
+  codigo = null;
+  pistas = {};
+  enCurso = false;
+  boton.disabled = false;
+};
+
+window.addEventListener('message', (evento) => {
+  // Solo facebook.com y sus subdominios: endsWith a secas también aceptaría "evilfacebook.com".
+  let host;
+  try { host = new URL(evento.origin).hostname; } catch { return; }
+  if (host !== 'facebook.com' && !host.endsWith('.facebook.com')) return;
+  let mensaje;
+  try { mensaje = typeof evento.data === 'string' ? JSON.parse(evento.data) : evento.data; } catch { return; }
+  if (!mensaje || mensaje.type !== 'WA_EMBEDDED_SIGNUP') return;
+  const d = mensaje.data ?? {};
+  if (mensaje.event === 'CANCEL') { reintentar('Has cerrado la ventana de Meta antes de terminar. Puedes volver a intentarlo.'); return; }
+  if (mensaje.event === 'ERROR') { reintentar('Meta ha dado un error durante la conexión. Vuelve a intentarlo.'); return; }
+  if (typeof mensaje.event === 'string' && mensaje.event.startsWith('FINISH')) {
+    const cuentas = Array.isArray(d.messaging_account_ids) ? d.messaging_account_ids : [];
+    pistas = {
+      waba_id: d.waba_id ?? (cuentas.length === 1 ? cuentas[0] : null),
+      phone_number_id: d.phone_number_id ?? null,
+      coexistence: typeof d.is_on_biz_app === 'boolean' ? d.is_on_biz_app
+        : mensaje.event === 'FINISH_WHATSAPP_BUSINESS_APP_ONBOARDING' ? true
+        : mensaje.event === 'FINISH' ? false : null,
+    };
+    if (codigo) completar();
+  }
+});
+
+async function completar() {
+  if (!codigo || enCurso) return;
+  enCurso = true;
+  clearTimeout(espera);
+  decir('Conectando tu número… No cierres esta página.');
+  try {
+    const { status, datos } = await llamar('whatsapp_connect', { token: TOKEN, code: codigo, ...pistas });
+    if (status !== 200) { reintentar(datos.error ?? 'No se ha podido conectar. Vuelve a intentarlo.'); return; }
+    pantalla('Tu WhatsApp está conectado', [
+      `${datos.numero ?? 'Tu número'} ya está unido a tu asistente de Tap&Book.`,
+      datos.coexistencia
+        ? 'Sigue usando tu app de WhatsApp Business como siempre: los mensajes te siguen llegando. Si contestas tú a un cliente, el asistente se aparta de esa conversación durante 24 horas.'
+        : 'Los mensajes de tus clientes los atenderá el asistente desde este número.',
+      'Te escribimos en cuanto activemos el asistente. Hasta entonces no contesta a nadie.',
+    ], true);
+  } catch {
+    reintentar('Se ha cortado la conexión. Comprueba tu internet y vuelve a intentarlo.');
+  }
+}
+
+boton.addEventListener('click', () => {
+  boton.disabled = true;
+  decir('Sigue los pasos de la ventana de Meta…');
+  FB.login((respuesta) => {
+    if (!respuesta.authResponse?.code) { reintentar('No se ha completado la conexión. Puedes volver a intentarlo.'); return; }
+    codigo = respuesta.authResponse.code;
+    // Si se cierra la ventana en la última pantalla puede no llegar el aviso de Meta: se sigue sin pistas.
+    if (pistas.phone_number_id || pistas.waba_id) completar();
+    else espera = setTimeout(completar, 3000);
+  }, {
+    config_id: CONFIG_ID,
+    response_type: 'code',
+    override_default_response_type: true,
+    // Registro de Meta v5 (desde el 20-10-2026): la coexistencia con la app viene activada.
+    extras: { setup: {}, version: 'v5' },
+  });
+});
+
+// Antes de nada, el enlace: si no vale, si falta enviar el formulario o si ya está conectado, no se abre Meta.
+async function comprobarEnlace() {
+  if (!/^[0-9a-f]{64}$/.test(TOKEN)) {
+    pantalla('Este enlace no funciona', ['Parece que le falta algo. Ábrelo desde el mensaje que te enviamos o pídenos otro.']);
+    return false;
+  }
+  try {
+    const { status, datos } = await llamar('agent_onboarding', { accion: 'leer', token: TOKEN });
+    if (status === 404) { pantalla('Este enlace no funciona', [datos.error ?? 'Pídenos otro enlace.']); return false; }
+    if (status !== 200) throw new Error('carga');
+    if (datos.estado === 'pending') {
+      pantalla('Primero, el formulario', ['Antes de conectar tu WhatsApp tienes que enviarnos el formulario de tu asistente. Ábrelo con el mismo enlace que te enviamos.']);
+      return false;
+    }
+    if (datos.conectado) {
+      pantalla('Tu WhatsApp ya está conectado', ['No tienes que hacer nada más. Si has cambiado de número o algo no funciona, escríbenos.'], true);
+      return false;
+    }
+    if (datos.estado === 'submitted' && !datos.tapbook) {
+      pantalla('Todavía no', ['Estamos preparando tu cuenta de Tap&Book. Te avisamos en cuanto puedas conectar tu WhatsApp.']);
+      return false;
+    }
+    return true;
+  } catch {
+    decir('No hemos podido comprobar tu enlace. Revisa tu conexión y recarga la página.', true);
+    return false;
+  }
+}
+
+const enlaceListo = comprobarEnlace();
+window.fbAsyncInit = async () => {
+  FB.init({ appId: APP_ID, autoLogAppEvents: true, xfbml: true, version: VERSION_GRAPH });
+  if (await enlaceListo) { decir(''); boton.disabled = false; }
+};
+// Un bloqueador de anuncios puede impedir que cargue la ventana de Meta: mejor decirlo que dejar «Cargando…».
+setTimeout(async () => {
+  if (typeof FB === 'undefined' && (await enlaceListo)) {
+    decir('No se ha podido cargar la conexión con Meta. Desactiva el bloqueador de anuncios o prueba con otro navegador.', true);
+  }
+}, 10000);
+</script>
+<script async defer crossorigin="anonymous" src="https://connect.facebook.net/es_ES/sdk.js"></script>
+</body>
+</html>
